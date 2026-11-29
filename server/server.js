@@ -27,6 +27,7 @@ app.get('/', (_, res) => res.sendFile(path.join(ROOT, 'online', 'index.html')));
 app.use('/online', express.static(path.join(ROOT, 'online')));
 app.use('/flags', express.static(path.join(ROOT, 'flags'), { maxAge: '7d' }));
 app.get('/solo', (_, res) => res.sendFile(path.join(ROOT, 'index.html')));
+app.get(['/gallery', '/gallery.html'], (_, res) => res.sendFile(path.join(ROOT, 'gallery.html')));
 app.get('/logos.js', (_, res) => res.sendFile(path.join(ROOT, 'logos.js')));
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e5 });

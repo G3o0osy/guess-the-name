@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معرض الصور: خمّن الاسم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#0f1226);--ink:light-dark(#16182b,#f2f0ff);--soft:light-dark(#5c5f78,#a9abc9);--card:light-dark(#fff,#1b1f3b);--line:light-dark(#e3ddd3,#2c3160);--acc:#ff6b3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Cairo,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:34px;margin:0 0 4px;font-weight:800}
+.sub{color:var(--soft);margin:0 0 14px}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{flex:1;min-width:200px;font:16px Cairo,sans-serif;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.jump a{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--card)}
+h2{font-size:22px;margin:28px 0 10px;font-weight:800}
+h2 small{color:var(--soft);font-weight:400;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.it{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px;position:relative}
+.it .im{background:#fff;border-radius:10px;aspect-ratio:1;display:grid;place-items:center}
+.it img{max-width:82%;max-height:82%;object-fit:contain}
+.it img.fl{box-shadow:0 0 0 1px #d6d2ca}
+.no{position:absolute;top:6px;inset-inline-start:6px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:0 7px}
+.nm{font-weight:700;margin-top:6px}
+.al{color:var(--soft);font-size:12px;word-break:break-word}
+.count{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>معرض الصور</h1>
+<p class="sub">كل الصور اللي في اللعبة. الرقم البرتقالي ثابت لكل صورة، استخدمه لما تطلب تعديل. تحت كل صورة الأسماء اللي تنقبل كإجابة.</p>
+<div class="bar"><input id="q" placeholder="دوّر بالاسم أو الرقم" autocomplete="off"><span class="count" id="ct"></span></div>
+<div class="jump" id="jp"></div>
+<div id="out"></div>
+</main>
+<script src="logos.js?v=5"></script>
+<script>
+{
+const ORDER=['الأعلام العربية','أعلام العالم','السيارات','التواصل الاجتماعي','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','المطاعم والمشروبات','الطيران','البنوك والمال','شركات متنوعة'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const all=BUILT.slice();const cats=ORDER.filter(c=>all.some(x=>x.c===c));all.forEach(x=>{if(!cats.includes(x.c))cats.push(x.c)});
+document.getElementById('jp').innerHTML=cats.map((c,i)=>`<a href="#c${i}">${esc(c)}</a>`).join('');
+function draw(){const q=norm(document.getElementById('q').value.trim());let n=0;
+document.getElementById('out').innerHTML=cats.map((c,i)=>{const its=all.filter(x=>x.c===c&&(!q||String(x.id)===q||norm(x.n).includes(q)));n+=its.length;if(!its.length)return'';
+return `<h2 id="c${i}">${esc(c)} <small>${its.length}</small></h2><div class="grid">${its.map(x=>{const nm=x.n.split('،').map(s=>s.trim());return `<div class="it"><span class="no">${x.id}</span><div class="im"><img loading="lazy" src="${esc(x.s)}" alt="" class="${c.includes('أعلام')?'fl':''}"></div><div class="nm">${esc(nm[0])}</div><div class="al">${esc(nm.slice(1).join('، '))}</div></div>`}).join('')}</div>`}).join('');
+document.getElementById('ct').textContent=n+' صورة'}
+document.getElementById('q').oninput=draw;draw();
+}
+</script>
+</body>
+</html>
