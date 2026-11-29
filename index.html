@@ -64,7 +64,7 @@ input[type=text]{width:100%;font:16px Cairo,sans-serif;min-height:48px;border-ra
 <script src="logos.js"></script>
 <script>
 {
-const CATS=['الأعلام','السيارات','التطبيقات','المطاعم والمشروبات','الماركات والشركات'];
+const CATS=['الأعلام العربية','أعلام العالم','السيارات','التطبيقات','المطاعم والمشروبات','الماركات والشركات'];
 const GEN=["شركه","مطعم","بنك","مصرف","تطبيق","متجر","لعبه","برنامج","شعار","ماركه","دوله","علم","سياره"];
 const norm=s=>s.toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-يa-z0-9\s]/g,'').split(/\s+/).filter(Boolean).map(w=>w.startsWith('ال')&&w.length>3?w.slice(2):w).join('');
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=q}return p[b.length]};
@@ -82,8 +82,8 @@ const ready=()=>LIB.filter(it=>names(it).length&&SEL.has(it.c));
 const userCats=()=>[...new Set(LIB.filter(it=>it.u).map(it=>it.c))];
 
 function paint(cv,it){const img=it.img,R=440;cv.width=R;cv.height=R;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,R,R);
-const f=it.c==='الأعلام'?.9:.86,sc=Math.min((R*f)/img.naturalWidth,(R*f)/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc,ox=(R-w)/2,oy=(R-h)/2;
-x.imageSmoothingEnabled=true;x.drawImage(img,ox,oy,w,h);if(it.c==='الأعلام'){x.strokeStyle='#d6d2ca';x.lineWidth=2;x.strokeRect(ox,oy,w,h)}}
+const fl=it.c.includes('أعلام'),f=fl?.9:.86,sc=Math.min((R*f)/img.naturalWidth,(R*f)/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc,ox=(R-w)/2,oy=(R-h)/2;
+x.imageSmoothingEnabled=true;x.drawImage(img,ox,oy,w,h);if(fl){x.strokeStyle='#d6d2ca';x.lineWidth=2;x.strokeRect(ox,oy,w,h)}}
 const stage=(it,show)=>`<div class="stage"><canvas id="cv"></canvas>${show?`<div class="ans">${esc(names(it)[0])}</div>`:''}</div><span class="tag">${esc(it.c)}</span>`;
 const drawCv=it=>{const c=document.getElementById('cv');if(c)paint(c,it)};
 
