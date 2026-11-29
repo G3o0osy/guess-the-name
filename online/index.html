@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>خمّن الاسم أونلاين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#0f1226);--ink:light-dark(#16182b,#f2f0ff);--soft:light-dark(#5c5f78,#a9abc9);--card:light-dark(#ffffff,#1b1f3b);--line:light-dark(#e3ddd3,#2c3160);--acc:#ff6b3d;--acc2:#ffd23f;--ok:#1fae72;--bad:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(18px,4vw,40px) 16px 48px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:24px;margin:0 0 12px;font-weight:800}
+h3{font-size:17px;margin:20px 0 8px;font-weight:800}
+.sub{color:var(--soft);margin:0 0 18px}
+.btn{font:600 17px Cairo,sans-serif;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.wide{width:100%}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+input[type=text]{width:100%;font:17px Cairo,sans-serif;min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+input.code{font-size:26px;letter-spacing:8px;text-align:center;font-weight:800}
+.err{color:var(--bad);font-size:15px;min-height:22px;margin:6px 0;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font:600 15px Cairo,sans-serif;min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.chip[disabled]{cursor:default}
+.chip small{opacity:.75;font-weight:400;margin-inline-start:6px}
+.bigcode{font-size:clamp(44px,12vw,72px);font-weight:800;letter-spacing:10px;text-align:center;color:var(--acc);line-height:1.1}
+.plist{list-style:none;padding:0;margin:0}
+.plist li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);margin-bottom:8px;font-size:17px}
+.plist li.got{border-color:var(--ok)}
+.plist li.off{opacity:.45}
+.plist b{color:var(--acc)}
+.badge{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-inline-start:6px}
+.x{background:none;border:0;color:var(--soft);font:600 13px Cairo,sans-serif;cursor:pointer;min-height:32px}
+.stage{margin:0 auto 12px;max-width:420px;aspect-ratio:1;border-radius:28px;background:#fff;border:6px solid var(--acc2);display:grid;place-items:center;overflow:hidden;position:relative}
+.stage img{max-width:86%;max-height:86%;object-fit:contain}
+.stage img.flag{box-shadow:0 0 0 2px #d6d2ca}
+.stage .ans{position:absolute;inset:auto 0 0 0;background:#16182be6;color:#fff;font-weight:800;font-size:clamp(22px,5vw,32px);text-align:center;padding:8px}
+.tag{display:block;text-align:center;color:var(--soft);font-size:14px;margin:-4px 0 10px}
+.meta{display:flex;justify-content:space-between;max-width:420px;margin:0 auto 8px;color:var(--soft);font-size:14px}
+.timer{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 auto 14px;max-width:420px}
+.timer i{display:block;height:100%;background:var(--acc2)}
+.ctl{max-width:420px;margin:0 auto}
+.msg{min-height:28px;margin:8px 0;font-weight:700;text-align:center}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.feed{color:var(--soft);font-size:14px;text-align:center;min-height:22px}
+.count{font-size:min(40vw,220px);font-weight:800;color:var(--acc);text-align:center;line-height:1;margin-top:12vh}
+.win{font-size:15px;color:var(--soft);text-align:center;margin-bottom:12px}
+.note{color:var(--soft);font-size:13px;margin-top:22px}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p class="sub">جاري الاتصال…</p></main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const sock=io();
+let R=null,ME=null,Q=null,REV=null,END=null,tick=null,lastErr='',myGot=false,feed=[];
+const isHost=()=>R&&ME&&R.host===ME.id;
+const plays=()=>R&&ME&&(R.host!==ME.id||R.settings.hostPlays);
+const urlCode=new URLSearchParams(location.search).get('room')||'';
+
+sock.on('connect',()=>{const t=store.get('gtn_tok'),c=store.get('gtn_code');if(t&&c)sock.emit('rejoin',{code:c,token:t});else if(!R)home()});
+sock.on('gone',()=>{store.del('gtn_tok');store.del('gtn_code');R=null;home()});
+sock.on('kicked',()=>{store.del('gtn_tok');store.del('gtn_code');R=null;lastErr='المضيف طلّعك من الغرفة';home()});
+sock.on('err',m=>{const e=$('er');if(e){e.textContent=m}else{lastErr=m}});
+sock.on('me',m=>{ME=m;store.set('gtn_tok',m.token);store.set('gtn_code',m.code);history.replaceState(null,'','?room='+m.code)});
+sock.on('room',r=>{const prev=R&&R.state;R=r;if(r.state==='lobby')lobby();else if(r.state==='question'&&Q)updQ();else if(r.state==='end'&&END&&prev!=='end')endScreen();else if(!prev&&(r.state==='reveal'||r.state==='countdown'||r.state==='end'))app.innerHTML='<p class="sub" style="text-align:center;margin-top:20vh">رجعت للغرفة، تدخل مع الصورة الجاية</p>'});
+sock.on('countdown',d=>{Q=null;REV=null;END=null;let n=d.n;clearInterval(tick);const draw=()=>app.innerHTML=`<div class="meta" style="max-width:none"><span>جولة ${d.round} من ${d.total}</span></div><div class="count">${n}</div>`;draw();tick=setInterval(()=>{n--;if(n>0)draw();else clearInterval(tick)},1000)});
+sock.on('question',q=>{Q=q;myGot=!!q.got;feed=[];question()});
+sock.on('result',r=>{const m=$('m');if(r.ok){myGot=true;question();const mm=$('m');if(mm){mm.textContent='صح، +'+r.pts;mm.className='msg ok'}}else if(m){m.textContent='مو هو، جرّب ثانية';m.className='msg bad';const f=$('f');if(f){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}const a=$('an');if(a){a.select()}}});
+sock.on('got',g=>{feed.push(g.name);const f=$('feed');if(f)f.textContent=feed.map(esc).join('، ')+(feed.length?' عرفها':'')});
+sock.on('reveal',r=>{clearInterval(tick);Q=null;REV=r;reveal()});
+sock.on('end',e=>{clearInterval(tick);END=e;endScreen()});
+
+function home(){clearInterval(tick);const nm=store.get('gtn_name')||'';
+app.innerHTML=`<h1>خمّن الاسم</h1><p class="sub">العب أونلاين مع ربعك: كل واحد من جواله، تطلع صورة والأسرع يكتب اسمها ياخذ نقاط أكثر.</p>
+<div class="card"><input type="text" id="nm" placeholder="اسمك" maxlength="16" value="${esc(nm)}"></div>
+<div class="card"><h3 style="margin-top:0">عندك كود غرفة؟</h3><div class="row"><input type="text" id="cd" class="code" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(urlCode)}" style="flex:1"><button class="btn" id="jn">ادخل</button></div></div>
+<button class="btn ghost wide" id="cr">سوّ غرفة جديدة</button>
+<div class="err" id="er">${esc(lastErr)}</div>
+<p class="note">تبي تلعب بروحك أو على شاشة وحدة؟ <a href="/solo" style="color:var(--acc)">النسخة الفردية</a></p>`;lastErr='';
+const nmv=()=>{const v=$('nm').value.trim();if(!v){$('er').textContent='اكتب اسمك أول';$('nm').focus();return null}store.set('gtn_name',v);return v};
+$('cr').onclick=()=>{const n=nmv();if(n)sock.emit('create',{name:n})};
+$('jn').onclick=()=>{const n=nmv();if(!n)return;const c=$('cd').value.trim();if(c.length!==4){$('er').textContent='الكود 4 أرقام';return}sock.emit('join',{name:n,code:c})};
+$('cd').onkeydown=e=>{if(e.key==='Enter')$('jn').click()};
+if(!urlCode)$('nm').focus()}
+
+function lobby(){clearInterval(tick);Q=REV=END=null;const h=isHost(),s=R.settings,link=location.origin+'/?room='+R.code;
+const pool=R.cats.filter(c=>s.cats.includes(c.c)).reduce((a,c)=>a+c.n,0);
+app.innerHTML=`<p class="sub" style="text-align:center;margin:0">كود الغرفة</p><div class="bigcode">${R.code}</div>
+<div class="row" style="justify-content:center;margin:10px 0 18px"><button class="btn ghost" id="sh">شارك رابط الغرفة</button></div>
+<h3>اللاعبين (${R.players.length})</h3><ul class="plist">${R.players.map(p=>`<li class="${p.on?'':'off'}"><span>${esc(p.name)}${p.id===R.host?'<span class="badge">المضيف</span>':''}${p.id===ME.id?'<span class="badge">أنت</span>':''}</span>${h&&p.id!==ME.id?`<button class="x" data-k="${p.id}">طلّعه</button>`:''}</li>`).join('')}</ul>
+<h3>الفئات</h3><div class="chips">${R.cats.map(c=>`<button class="chip ${s.cats.includes(c.c)?'on':''}" data-c="${esc(c.c)}" ${h?'':'disabled'}>${esc(c.c)}<small>${c.n}</small></button>`).join('')}</div>
+<h3>عدد الجولات</h3><div class="chips">${[5,10,15,20].map(n=>`<button class="chip ${s.rounds===n?'on':''}" data-r="${n}" ${h?'':'disabled'}>${n}</button>`).join('')}</div>
+<h3>الوقت لكل صورة</h3><div class="chips">${[10,15,20,30].map(n=>`<button class="chip ${s.time===n?'on':''}" data-t="${n}" ${h?'':'disabled'}>${n} ثانية</button>`).join('')}</div>
+<h3>المضيف</h3><div class="chips"><button class="chip ${s.hostPlays?'on':''}" data-hp="1" ${h?'':'disabled'}>يلعب معنا</button><button class="chip ${s.hostPlays?'':'on'}" data-hp="0" ${h?'':'disabled'}>يدير بس</button></div>
+<div class="err" id="er">${esc(lastErr)}</div>
+${h?`<button class="btn wide" id="go" ${pool<3?'disabled':''}>ابدأ اللعبة</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف يبدأ اللعبة</p>`}
+<button class="btn ghost wide" id="lv" style="margin-top:10px">اطلع من الغرفة</button>`;lastErr='';
+$('sh').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'خمّن الاسم',text:'تعال العب معي خمّن الاسم، كود الغرفة '+R.code,url:link});else{await navigator.clipboard.writeText(link);$('sh').textContent='انسخ الرابط'}}catch(e){}};
+if(h){const set=o=>sock.emit('settings',o);
+app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,a=new Set(s.cats);a.has(c)?a.delete(c):a.add(c);set({cats:[...a]})});
+app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>set({rounds:+b.dataset.r}));
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>set({time:+b.dataset.t}));
+app.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>set({hostPlays:b.dataset.hp==='1'}));
+app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>sock.emit('kick',b.dataset.k));
+$('go').onclick=()=>sock.emit('start')}
+$('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'','/');home()}}
+
+function question(){if(!Q)return;clearInterval(tick);const fl=Q.c.includes('أعلام'),canPlay=plays();
+app.innerHTML=`<div class="meta"><span>جولة ${Q.round} من ${Q.total}</span><span id="tl"></span></div><div class="timer"><i id="bar"></i></div>
+<div class="stage"><img src="${esc(Q.src)}" alt="" class="${fl?'flag':''}"></div><span class="tag">${esc(Q.c)}</span><div class="ctl">
+${canPlay&&!myGot?`<form id="f" class="row"><input type="text" id="an" placeholder="وش اسمه؟" style="flex:1" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">تحقق</button></form>`:''}
+<div class="msg ${myGot?'ok':''}" id="m">${myGot?'عرفتها، ننتظر الباقين':canPlay?'':'أنت تدير الجولة'}</div>
+<div class="feed" id="feed">${feed.length?feed.map(esc).join('، ')+' عرفها':''}</div>
+<ul class="plist" id="pl" style="margin-top:12px"></ul>
+${isHost()?`<button class="btn ghost wide" id="sk" style="margin-top:10px">اكشف الجواب الحين</button>`:''}</div>`;
+const an=$('an');if(an){an.focus();$('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(v)sock.emit('answer',v)};an.oninput=()=>{const m=$('m');m.textContent='';m.className='msg'}}
+if($('sk'))$('sk').onclick=()=>sock.emit('skip');
+updQ();const step=()=>{const left=Math.max(0,Q?Q.ends-Date.now():0),b=$('bar'),t=$('tl');if(!Q)return clearInterval(tick);if(b)b.style.width=(left/(Q.T*1000)*100)+'%';if(t)t.textContent=Math.ceil(left/1000)+' ثانية'};step();tick=setInterval(step,200)}
+function updQ(){const pl=$('pl');if(!pl||!R)return;pl.innerHTML=R.players.filter(p=>p.plays).map(p=>`<li class="${p.got?'got':''} ${p.on?'':'off'}"><span>${esc(p.name)}</span><span>${p.got?'عرفها':'...'}</span></li>`).join('')}
+
+function reveal(){const r=REV,fl=r.c.includes('أعلام'),h=isHost();
+app.innerHTML=`<div class="stage"><img src="${esc(r.src)}" alt="" class="${fl?'flag':''}"><div class="ans">${esc(r.answer)}</div></div><span class="tag">${esc(r.c)}</span>
+<div class="win">${r.winners.length?r.winners.map((w,i)=>`${esc(w.name)} <b style="color:var(--ok)">+${w.pts}</b> <span style="font-size:12px">(${w.sec} ث)</span>`).join(' ، '):'ولا أحد عرفها'}</div>
+<h3>النقاط</h3><ul class="plist">${R.players.filter(p=>p.plays).sort((a,b)=>b.score-a.score).map(p=>`<li class="${p.on?'':'off'}"><span>${esc(p.name)}</span><b>${p.score}</b></li>`).join('')}</ul>
+${h?`<button class="btn wide" id="nx">${r.last?'النتيجة النهائية':'الصورة اللي بعدها'}</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف</p>`}`;
+if(h)$('nx').onclick=()=>sock.emit('next')}
+
+function endScreen(){const b=END.board,h=isHost();
+const top=b.length?b[0].score:0,tie=b.filter(p=>p.score===top).length>1;
+app.innerHTML=`<h1>${!b.length||top===0?'انتهت اللعبة':tie?'تعادل':esc(b[0].name)+' فاز'}</h1><p class="sub">الترتيب النهائي</p>
+<ul class="plist">${b.map((p,i)=>`<li style="${i===0?'border-color:var(--acc2);font-weight:800':''}"><span>${i+1}. ${esc(p.name)}</span><b>${p.score}</b></li>`).join('')}</ul>
+${h?`<button class="btn wide" id="ag">العب مرة ثانية</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف يبدأ جولة ثانية</p>`}
+<button class="btn ghost wide" id="lv" style="margin-top:10px">اطلع من الغرفة</button>`;
+if(h)$('ag').onclick=()=>sock.emit('lobby');
+$('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'','/');home()}}
+}
+</script>
+</body>
+</html>

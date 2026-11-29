@@ -1,0 +1,160 @@
+// خمّن الاسم أونلاين: سيرفر الغرف
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const crypto = require('crypto');
+const express = require('express');
+const { Server } = require('socket.io');
+
+const ROOT = path.join(__dirname, '..');
+const raw = fs.readFileSync(path.join(ROOT, 'logos.js'), 'utf8');
+const ITEMS = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)).map((o, i) => ({ id: i, n: o.n, s: o.s, c: o.c }));
+const CAT_ORDER = ['الأعلام العربية', 'أعلام العالم', 'السيارات', 'التطبيقات', 'المطاعم والمشروبات', 'الماركات والشركات'];
+const CATS = CAT_ORDER.map(c => ({ c, n: ITEMS.filter(it => it.c === c).length })).filter(x => x.n);
+
+// مطابقة الإجابة (نفس منطق النسخة الفردية)
+const GEN = ['شركه', 'مطعم', 'بنك', 'مصرف', 'تطبيق', 'متجر', 'لعبه', 'برنامج', 'شعار', 'ماركه', 'دوله', 'علم', 'سياره'];
+const norm = s => String(s).toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^ء-يa-z0-9\s]/g, '').split(/\s+/).filter(Boolean).map(w => w.startsWith('ال') && w.length > 3 ? w.slice(2) : w).join('');
+const lev = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1)); p = q } return p[b.length] };
+const tol = n => n <= 3 ? 0 : n <= 5 ? 1 : n <= 9 ? 2 : 3;
+const names = it => it.n.split(/[،,]/).map(s => s.trim()).filter(Boolean);
+const match = (inp, it) => { const x = norm(inp); if (!x || GEN.includes(x)) return false; return names(it).some(a => { const y = norm(a); return y && lev(x, y) <= tol(y.length) }) };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+
+const app = express();
+app.get('/health', (_, res) => res.send('ok'));
+app.get('/', (_, res) => res.sendFile(path.join(ROOT, 'online', 'index.html')));
+app.use('/online', express.static(path.join(ROOT, 'online')));
+app.use('/flags', express.static(path.join(ROOT, 'flags'), { maxAge: '7d' }));
+app.get('/solo', (_, res) => res.sendFile(path.join(ROOT, 'index.html')));
+app.get('/logos.js', (_, res) => res.sendFile(path.join(ROOT, 'logos.js')));
+const server = http.createServer(app);
+const io = new Server(server, { maxHttpBufferSize: 1e5 });
+
+const rooms = new Map();
+const COUNTDOWN = 3, MAX_PLAYERS = 12;
+const newCode = () => { let c; do c = String(Math.floor(1000 + Math.random() * 9000)); while (rooms.has(c)); return c };
+const clean = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
+
+function pub(room) {
+  return {
+    code: room.code, state: room.state, host: room.host, settings: room.settings, cats: CATS,
+    round: room.round, total: room.queue.length,
+    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, score: p.score, on: p.on, got: !!(room.cur && room.cur.got.has(p.id)), plays: p.id !== room.host || room.settings.hostPlays })),
+  };
+}
+const send = room => io.to(room.code).emit('room', pub(room));
+const players = room => [...room.players.values()].filter(p => p.id !== room.host || room.settings.hostPlays);
+
+function startRound(room) {
+  clearTimeout(room.timer);
+  if (room.round >= room.queue.length) return end(room);
+  const it = room.queue[room.round];
+  room.state = 'countdown'; room.cur = { it, got: new Map(), tries: new Map() };
+  send(room);
+  io.to(room.code).emit('countdown', { n: COUNTDOWN, round: room.round + 1, total: room.queue.length });
+  room.timer = setTimeout(() => {
+    const T = room.settings.time;
+    room.state = 'question'; room.cur.start = Date.now(); room.cur.ends = room.cur.start + T * 1000;
+    send(room);
+    io.to(room.code).emit('question', { round: room.round + 1, total: room.queue.length, src: it.s, c: it.c, ends: room.cur.ends, T });
+    room.timer = setTimeout(() => reveal(room), T * 1000 + 300);
+  }, COUNTDOWN * 1000);
+}
+function reveal(room) {
+  if (room.state !== 'question') return;
+  clearTimeout(room.timer);
+  room.state = 'reveal';
+  const it = room.cur.it;
+  const winners = [...room.cur.got.entries()].sort((a, b) => a[1].t - b[1].t).map(([id, g]) => ({ id, name: room.players.get(id)?.name || '', pts: g.pts, sec: +(g.t / 1000).toFixed(1) }));
+  send(room);
+  io.to(room.code).emit('reveal', { answer: names(it)[0], src: it.s, c: it.c, winners, last: room.round + 1 >= room.queue.length });
+}
+function end(room) {
+  clearTimeout(room.timer);
+  room.state = 'end'; room.cur = null;
+  send(room);
+  io.to(room.code).emit('end', { board: players(room).sort((a, b) => b.score - a.score).map(p => ({ id: p.id, name: p.name, score: p.score })) });
+}
+function leave(room, id) {
+  const p = room.players.get(id); if (!p) return;
+  if (room.state === 'lobby' || room.state === 'end') room.players.delete(id); else p.on = false;
+  const alive = [...room.players.values()].filter(x => x.on);
+  if (!alive.length) { clearTimeout(room.timer); rooms.delete(room.code); return }
+  if (room.host === id) room.host = alive[0].id;
+  send(room);
+  if (room.state === 'question' && players(room).filter(x => x.on).every(x => room.cur.got.has(x.id))) reveal(room);
+}
+
+io.on('connection', sock => {
+  let room = null, me = null;
+  const err = m => sock.emit('err', m);
+  const join = (r, p) => { room = r; me = p; p.sock = sock.id; p.on = true; sock.join(r.code); sock.emit('me', { id: p.id, token: p.token, code: r.code }); send(r);
+    if (r.state === 'question') sock.emit('question', { round: r.round + 1, total: r.queue.length, src: r.cur.it.s, c: r.cur.it.c, ends: r.cur.ends, T: r.settings.time, got: r.cur.got.has(p.id) }) };
+  const mk = name => ({ id: crypto.randomBytes(4).toString('hex'), token: crypto.randomBytes(12).toString('hex'), name, score: 0, on: true });
+
+  sock.on('create', ({ name }) => {
+    name = clean(name, 16); if (!name) return err('اكتب اسمك');
+    const code = newCode(), p = mk(name);
+    const r = { code, host: p.id, players: new Map([[p.id, p]]), state: 'lobby', round: 0, queue: [], cur: null, timer: null,
+      settings: { cats: CATS.map(x => x.c).filter(c => !c.includes('أعلام العالم')), rounds: 10, time: 20, hostPlays: true } };
+    rooms.set(code, r); join(r, p);
+  });
+  sock.on('join', ({ name, code }) => {
+    name = clean(name, 16); code = clean(code, 4);
+    const r = rooms.get(code); if (!r) return err('ما لقينا غرفة بهالكود');
+    if (!name) return err('اكتب اسمك');
+    if (r.state !== 'lobby' && r.state !== 'end') return err('اللعبة بدأت، انتظر لين تخلص الجولة');
+    if (r.players.size >= MAX_PLAYERS) return err('الغرفة مليانة');
+    if ([...r.players.values()].some(p => p.name === name)) return err('فيه لاعب بنفس الاسم، غيّر اسمك');
+    const p = mk(name); r.players.set(p.id, p); join(r, p);
+  });
+  sock.on('rejoin', ({ code, token }) => {
+    const r = rooms.get(clean(code, 4)); if (!r) return sock.emit('gone');
+    const p = [...r.players.values()].find(x => x.token === token); if (!p) return sock.emit('gone');
+    join(r, p);
+  });
+  sock.on('settings', s => {
+    if (!room || room.host !== me.id || room.state !== 'lobby' && room.state !== 'end') return;
+    const st = room.settings;
+    if (Array.isArray(s.cats)) st.cats = s.cats.filter(c => CATS.some(x => x.c === c));
+    if ([5, 10, 15, 20].includes(s.rounds)) st.rounds = s.rounds;
+    if ([10, 15, 20, 30].includes(s.time)) st.time = s.time;
+    if (typeof s.hostPlays === 'boolean') st.hostPlays = s.hostPlays;
+    send(room);
+  });
+  sock.on('start', () => {
+    if (!room || room.host !== me.id || room.state !== 'lobby' && room.state !== 'end') return;
+    const pool = ITEMS.filter(it => room.settings.cats.includes(it.c));
+    if (pool.length < 3) return err('اختار فئة فيها صور أكثر');
+    if (players(room).length < 1) return err('ما فيه لاعبين');
+    room.players.forEach((p, id) => { if (!p.on) room.players.delete(id); else p.score = 0 });
+    room.queue = shuffle(pool).slice(0, room.settings.rounds); room.round = 0;
+    startRound(room);
+  });
+  sock.on('answer', txt => {
+    if (!room || room.state !== 'question' || !me) return;
+    if (me.id === room.host && !room.settings.hostPlays) return;
+    const c = room.cur; if (c.got.has(me.id)) return;
+    const n = (c.tries.get(me.id) || 0) + 1; if (n > 30) return; c.tries.set(me.id, n);
+    txt = clean(txt, 40); if (!txt) return;
+    if (match(txt, c.it)) {
+      const t = Date.now() - c.start, T = room.settings.time * 1000;
+      const pts = 50 + Math.round(50 * Math.max(0, T - t) / T) + (c.got.size === 0 ? 20 : 0);
+      c.got.set(me.id, { t, pts }); me.score += pts;
+      sock.emit('result', { ok: true, pts });
+      io.to(room.code).emit('got', { name: me.name });
+      send(room);
+      if (players(room).filter(x => x.on).every(x => c.got.has(x.id))) reveal(room);
+    } else sock.emit('result', { ok: false });
+  });
+  sock.on('skip', () => { if (room && room.host === me.id && room.state === 'question') reveal(room) });
+  sock.on('next', () => { if (room && room.host === me.id && room.state === 'reveal') { room.round++; startRound(room) } });
+  sock.on('lobby', () => { if (room && room.host === me.id && room.state === 'end') { room.state = 'lobby'; send(room) } });
+  sock.on('kick', id => { if (room && room.host === me.id && id !== me.id && room.players.has(id)) { const p = room.players.get(id); io.to(p.sock).emit('kicked'); room.players.delete(id); send(room) } });
+  sock.on('leave', () => { if (room) { leave(room, me.id); sock.leave(room.code); room = null; me = null } });
+  sock.on('disconnect', () => { if (room && me && me.sock === sock.id) { me.on = false; setTimeout(() => { if (room && me && !me.on && rooms.has(room.code)) leave(room, me.id) }, 30000); send(room) } });
+});
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => console.log('guess-the-name online on', PORT, ITEMS.length, 'items'));
