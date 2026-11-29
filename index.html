@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خمّن الاسم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: لعبة جلسات مرحة وسريعة
+   IDEA: صورة تطلع، وأنت تخمّن اسمها. فئات تختارها قبل اللعب
+   PICTURE: إطار كبير في المنتصف فيه الصورة
+   COLOUR and TYPE: كحلي ليلي، برتقالي مرجاني للأزرار، أصفر للإطار، خط Cairo
+   LAYOUT: عمود واحد، الصورة فوق والتحكم تحته، يناسب التلفزيون والجوال */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#0f1226);--ink:light-dark(#16182b,#f2f0ff);--soft:light-dark(#5c5f78,#a9abc9);--card:light-dark(#ffffff,#1b1f3b);--line:light-dark(#e3ddd3,#2c3160);--acc:#ff6b3d;--acc2:#ffd23f;--ok:#1fae72;--bad:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) 16px 48px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;margin:0 0 12px;font-weight:800}
+h3{font-size:17px;margin:22px 0 8px;font-weight:800}
+.sub{color:var(--soft);margin:0 0 18px}
+.btn{font:600 17px Cairo,sans-serif;min-height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible,.mode:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:10px}
+.mode{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:20px;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.mode b{display:block;font-size:21px;margin-bottom:4px}.mode span{color:var(--soft);font-size:15px}
+.mode:hover{border-color:var(--acc)}
+.stage{margin:0 auto 16px;max-width:440px;aspect-ratio:1;border-radius:28px;background:#fff;border:6px solid var(--acc2);display:grid;place-items:center;overflow:hidden;position:relative}
+.stage canvas{width:100%;height:100%;display:block}
+.stage .ans{position:absolute;inset:auto 0 0 0;background:#16182be6;color:#fff;font-weight:800;font-size:clamp(22px,5vw,32px);text-align:center;padding:8px}
+.tag{display:block;text-align:center;color:var(--soft);font-size:14px;margin:-6px 0 10px}
+.timer{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 auto 14px;max-width:440px}
+.timer i{display:block;height:100%;background:var(--acc2);transition:width 1s linear}
+.meta{display:flex;justify-content:space-between;max-width:440px;margin:0 auto 10px;color:var(--soft);font-size:14px}
+.ctl{max-width:440px;margin:0 auto}
+input[type=text]{width:100%;font:16px Cairo,sans-serif;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+.msg{min-height:26px;margin:8px 0;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font:600 16px Cairo,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.chip small{opacity:.75;font-weight:400;margin-inline-start:6px}
+.chip .x{margin-inline-start:8px;opacity:.6}
+.board{list-style:none;padding:0;margin:0 0 20px}
+.board li{display:flex;justify-content:space-between;padding:12px 16px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);margin-bottom:8px;font-size:18px}
+.board li:first-child{border-color:var(--acc2);font-weight:800}
+.board b{color:var(--acc)}
+.drop{display:block;border:2px dashed var(--line);border-radius:20px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--card)}
+.drop:hover{border-color:var(--acc)}.drop input{display:none}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:8px}
+.item img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px;display:block}
+.item input{min-height:40px;font-size:15px;margin-top:6px;padding:0 8px;border-radius:10px}
+.item button{margin-top:6px;width:100%;min-height:36px;font:600 14px Cairo,sans-serif;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}
+.note{color:var(--soft);font-size:13px;margin-top:22px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p class="sub">جاري التحميل…</p></main>
+<script src="logos.js"></script>
+<script>
+{
+const CATS=['الأعلام','السيارات','التطبيقات','المطاعم والمشروبات','الماركات والشركات'];
+const GEN=["شركه","مطعم","بنك","مصرف","تطبيق","متجر","لعبه","برنامج","شعار","ماركه","دوله","علم","سياره"];
+const norm=s=>s.toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-يa-z0-9\s]/g,'').split(/\s+/).filter(Boolean).map(w=>w.startsWith('ال')&&w.length>3?w.slice(2):w).join('');
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=q}return p[b.length]};
+const tol=n=>n<=3?0:n<=5?1:n<=9?2:3;
+const names=it=>it.name.split(/[،,]/).map(s=>s.trim()).filter(Boolean);
+const match=(inp,it)=>{const x=norm(inp);if(!x||GEN.includes(x))return false;return names(it).some(a=>{const y=norm(a);return y&&lev(x,y)<=tol(y.length)})};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+let LIB=[],S={},tick=null,SEL=null;
+const stop=()=>{clearInterval(tick);tick=null};
+const cats=()=>{const c=CATS.filter(k=>LIB.some(it=>it.c===k));LIB.forEach(it=>{if(!c.includes(it.c))c.push(it.c)});return c};
+const count=k=>LIB.filter(it=>it.c===k&&names(it).length).length;
+const ready=()=>LIB.filter(it=>names(it).length&&SEL.has(it.c));
+const userCats=()=>[...new Set(LIB.filter(it=>it.u).map(it=>it.c))];
+
+function paint(cv,it){const img=it.img,R=440;cv.width=R;cv.height=R;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,R,R);
+const f=it.c==='الأعلام'?.9:.86,sc=Math.min((R*f)/img.naturalWidth,(R*f)/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc,ox=(R-w)/2,oy=(R-h)/2;
+x.imageSmoothingEnabled=true;x.drawImage(img,ox,oy,w,h);if(it.c==='الأعلام'){x.strokeStyle='#d6d2ca';x.lineWidth=2;x.strokeRect(ox,oy,w,h)}}
+const stage=(it,show)=>`<div class="stage"><canvas id="cv"></canvas>${show?`<div class="ans">${esc(names(it)[0])}</div>`:''}</div><span class="tag">${esc(it.c)}</span>`;
+const drawCv=it=>{const c=document.getElementById('cv');if(c)paint(c,it)};
+
+function home(){stop();const n=ready().length,cs=cats(),all=cs.every(k=>SEL.has(k));
+app.innerHTML=`<h1>خمّن الاسم</h1><p class="sub">تطلع لك صورة، وأنت تخمّن اسمها. اختار الفئات اللي تبيها وابدأ.</p>
+<h3>الفئات</h3><div class="chips"><button class="chip ${all?'on':''}" id="ca">الكل</button>${cs.map(k=>`<button class="chip ${SEL.has(k)?'on':''}" data-c="${esc(k)}">${esc(k)}<small>${count(k)}</small></button>`).join('')}</div>
+<h3>طريقة اللعب</h3><div class="modes"><button class="mode" id="mh"><b>وضع المضيف</b><span>للجلسات: اعرضها على التلفزيون، والمضيف يوزع النقاط</span></button>
+<button class="mode" id="ms"><b>لعب فردي</b><span>اكتب الاسم، ونقبل الإجابة القريبة</span></button></div><div class="err" id="er"></div>
+<button class="mode" id="ml" style="width:100%;margin-top:4px"><b>أضف صورك</b><span>سوّ فئة خاصة فيك: لاعبين، ممثلين، أي شي، وارفع صورها وسمّها</span></button>
+<p class="note">${n} صورة في الفئات المختارة. الصور اللي تضيفها أنت تبقى في جهازك بس ولا تترفع لأي مكان، وتنمسح إذا سكّرت الصفحة. اللعبة مو تابعة لأي من الشركات اللي شعاراتها فيها.</p>`;
+document.getElementById('ca').onclick=()=>{SEL=all?new Set():new Set(cs);home()};
+app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;SEL.has(k)?SEL.delete(k):SEL.add(k);home()});
+document.getElementById('ml').onclick=library;
+const need=f=>()=>{if(ready().length<3){document.getElementById('er').textContent='اختار فئة فيها 3 صور على الأقل';return}f()};
+document.getElementById('mh').onclick=need(hostSetup);document.getElementById('ms').onclick=need(soloStart)}
+
+let UPCAT='فئتي';
+function library(){const mine=LIB.map((it,i)=>[it,i]).filter(([it])=>it.u);
+app.innerHTML=`<h2>أضف صورك</h2><p class="sub">اكتب اسم الفئة، بعدها ارفع الصور. اسم الملف يصير الجواب، وتقدر تعدله وتضيف أسماء ثانية بينها فاصلة، مثل: ميسي، messi</p>
+<input type="text" id="uc" list="ucl" value="${esc(UPCAT)}" placeholder="اسم الفئة، مثل: لاعبين" maxlength="24" style="margin-bottom:12px"><datalist id="ucl">${userCats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+<label class="drop"><input type="file" id="fi" accept="image/*" multiple><b>اختر صور أو اسحبها هنا</b><br><span style="color:var(--soft);font-size:14px">PNG أو JPG أو SVG</span></label>
+<div class="lib">${mine.map(([it,i])=>`<div class="item"><img src="${it.url}" alt=""><input type="text" data-n="${i}" value="${esc(it.name)}" placeholder="الاسم"><span style="font-size:12px;color:var(--soft)">${esc(it.c)}</span><button data-e="${i}">امسح كلام من الصورة</button><button data-d="${i}">حذف</button></div>`).join('')}</div>
+<button class="btn" id="bk">تم</button>`;
+const uc=document.getElementById('uc');uc.oninput=()=>UPCAT=uc.value.trim()||'فئتي';
+const fi=document.getElementById('fi');fi.onchange=()=>add(fi.files);
+const dr=app.querySelector('.drop');dr.ondragover=e=>e.preventDefault();dr.ondrop=e=>{e.preventDefault();add(e.dataTransfer.files)};
+app.querySelectorAll('[data-n]').forEach(i=>i.oninput=()=>LIB[+i.dataset.n].name=i.value);
+app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{URL.revokeObjectURL(LIB[+b.dataset.d].url);LIB.splice(+b.dataset.d,1);library()});
+app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editor(+b.dataset.e));
+document.getElementById('bk').onclick=home}
+function editor(k){const it=LIB[k],img=it.img,W=img.naturalWidth,H=img.naturalHeight,rects=[];let col='#ffffff',st=null;
+app.innerHTML=`<h2>امسح كلام من الصورة</h2><p class="sub">اسحب بإصبعك أو بالماوس مستطيل على الكلام، ويتغطى باللون اللي تختاره.</p>
+<div style="max-width:440px;margin:0 auto 12px;background:#fff;border-radius:16px;padding:8px"><canvas id="ed" style="width:100%;display:block;touch-action:none;cursor:crosshair"></canvas></div>
+<div class="row" style="justify-content:center;margin-bottom:12px"><span style="color:var(--soft);font-size:14px">لون التغطية</span><input type="color" id="co" style="width:52px;height:44px;border:0;background:none"></div>
+<div class="row" style="justify-content:center"><button class="btn" id="sv">حفظ</button><button class="btn ghost" id="un">تراجع</button><button class="btn ghost" id="cn">إلغاء</button></div>`;
+const cv=document.getElementById('ed'),x=cv.getContext('2d');cv.width=W;cv.height=H;
+x.drawImage(img,0,0);try{const d=x.getImageData(1,1,1,1).data;if(d[3]>20)col='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){}
+const co=document.getElementById('co');co.value=col;co.oninput=()=>{col=co.value;rd()};
+const rd=(tmp)=>{x.clearRect(0,0,W,H);x.drawImage(img,0,0);rects.forEach(r=>{x.fillStyle=r.c;x.fillRect(r.x,r.y,r.w,r.h)});if(tmp){x.fillStyle=col;x.globalAlpha=.6;x.fillRect(tmp.x,tmp.y,tmp.w,tmp.h);x.globalAlpha=1}};
+const pt=e=>{const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H}};
+const box=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y),c:col});
+cv.onpointerdown=e=>{st=pt(e);cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(st)rd(box(st,pt(e)))};
+cv.onpointerup=e=>{if(!st)return;const r=box(st,pt(e));st=null;if(r.w>3&&r.h>3)rects.push(r);rd()};
+document.getElementById('un').onclick=()=>{rects.pop();rd()};
+document.getElementById('cn').onclick=library;
+document.getElementById('sv').onclick=()=>{rd();const u=cv.toDataURL('image/png'),n=new Image();n.onload=()=>{it.img=n;it.url=u;library()};n.src=u}}
+function add(files){const fs=[...files].filter(f=>f.type.startsWith('image/'));let left=fs.length;if(!left)return;const c=UPCAT;SEL.add(c);
+fs.forEach(f=>{const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{LIB.push({url,img,name:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),c,u:true});if(--left===0)library()};img.onerror=()=>{if(--left===0)library()};img.src=url})}
+
+function hostSetup(){S={players:S.players||[],rounds:Math.min(10,ready().length)};const draw=()=>{const max=ready().length;app.innerHTML=`<h2>وضع المضيف</h2><p class="sub">أضف أسماء اللاعبين، وأنت تكون المضيف.</p>
+<form id="f" class="row"><input type="text" id="nm" placeholder="اسم اللاعب" style="flex:1" maxlength="16"><button class="btn">إضافة</button></form><div class="err" id="er"></div>
+<div class="chips">${S.players.map((p,i)=>`<button class="chip" data-i="${i}">${esc(p.n)}<span class="x">×</span></button>`).join('')}</div>
+<p class="sub" style="margin:14px 0 8px">عدد الجولات</p><div class="row">${[5,10,20].filter(r=>r<=max).concat(max<5?[max]:[]).map(r=>`<button class="chip ${S.rounds==r?'on':''}" data-r="${r}">${r}</button>`).join('')}</div>
+<div class="row" style="margin-top:24px"><button class="btn" id="go">ابدأ</button><button class="btn ghost" id="bk">رجوع</button></div>`;
+const er=document.getElementById('er');
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=document.getElementById('nm').value.trim();if(!v){er.textContent='اكتب اسم أول';return}if(S.players.length>=10){er.textContent='الحد 10 لاعبين';return}S.players.push({n:v,s:0});draw();document.getElementById('nm').focus()};
+document.getElementById('nm').oninput=()=>er.textContent='';
+app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{S.players.splice(+b.dataset.i,1);draw()});
+app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.rounds=+b.dataset.r;draw()});
+document.getElementById('bk').onclick=home;
+document.getElementById('go').onclick=()=>{if(S.players.length<2){er.textContent='تحتاج لاعبين اثنين على الأقل';return}S.players.forEach(p=>p.s=0);S.q=shuffle(ready()).slice(0,S.rounds);S.i=0;hostRound()}};draw()}
+
+function hostRound(){stop();const it=S.q[S.i],T=30;S.rev=false;S.hit=new Set();let left=T;
+const draw=()=>{app.innerHTML=`<div class="meta"><span>جولة ${S.i+1} من ${S.q.length}</span><span id="tl">${S.rev?'':left+' ثانية'}</span></div>
+${S.rev?'':`<div class="timer"><i id="bar" style="width:${left/T*100}%"></i></div>`}${stage(it,S.rev)}<div class="ctl">
+${S.rev?`<p class="sub" style="margin:0">مين جاوب صح؟ كل واحد ياخذ نقطة</p>
+<div class="chips">${S.players.map((p,i)=>`<button class="chip ${S.hit.has(i)?'on':''}" data-p="${i}">${esc(p.n)}</button>`).join('')}</div>
+<button class="btn" id="nx">${S.i+1<S.q.length?'اللي بعده':'النتيجة النهائية'}</button>`
+:`<div class="row"><button class="btn" id="rv">اكشف الجواب</button></div>`}</div>`;
+drawCv(it);
+if(S.rev){app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;S.hit.has(i)?S.hit.delete(i):S.hit.add(i);b.classList.toggle('on')});
+document.getElementById('nx').onclick=()=>{S.hit.forEach(i=>S.players[i].s+=1);S.i++;S.i<S.q.length?hostRound():final()}}
+else document.getElementById('rv').onclick=()=>{stop();S.rev=true;draw()}};
+draw();tick=setInterval(()=>{left--;const b=document.getElementById('bar'),t=document.getElementById('tl');if(b)b.style.width=left/T*100+'%';if(t)t.textContent=left+' ثانية';
+if(left<=0){stop();S.rev=true;draw()}},1000)}
+
+function final(){stop();const ps=S.players.slice().sort((a,b)=>b.s-a.s);app.innerHTML=`<h1>${esc(ps[0].n)} فاز</h1><p class="sub">الترتيب النهائي</p>
+<ol class="board">${ps.map(p=>`<li><span>${esc(p.n)}</span><b>${p.s} ${p.s>2&&p.s<11?'نقاط':'نقطة'}</b></li>`).join('')}</ol>
+<div class="row"><button class="btn" id="ag">جولة ثانية بنفس اللاعبين</button><button class="btn ghost" id="hm">الرئيسية</button></div>`;
+document.getElementById('ag').onclick=hostSetup;document.getElementById('hm').onclick=home}
+
+function soloStart(){stop();S={q:shuffle(ready()).slice(0,10),i:0,score:0};soloRound()}
+function soloRound(){const it=S.q[S.i];S.done=false;
+const draw=(msg='',cls='')=>{app.innerHTML=`<div class="meta"><span>${S.i+1} من ${S.q.length}</span><span>النقاط: ${S.score}</span></div>${stage(it,S.done)}<div class="ctl">
+${S.done?'':`<form id="f" class="row"><input type="text" id="an" placeholder="وش اسمه؟" style="flex:1" autocomplete="off"><button class="btn">تحقق</button></form>`}
+<div class="msg ${cls}" id="m">${msg}</div>
+<div class="row">${S.done?`<button class="btn" id="nx">${S.i+1<S.q.length?'اللي بعده':'النتيجة'}</button>`:`<button class="btn ghost" id="sk">ما أعرف</button>`}</div></div>`;
+drawCv(it);
+if(S.done){document.getElementById('nx').onclick=()=>{S.i++;S.i<S.q.length?soloRound():soloEnd()};return}
+const an=document.getElementById('an');an.focus();an.oninput=()=>{const m=document.getElementById('m');m.textContent='';m.className='msg'};
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(!v){draw('اكتب إجابة أول','bad');return}
+if(match(v,it)){S.score++;S.done=true;draw('صح، '+esc(names(it)[0])+'. +1','ok')}else draw('مو هو، جرّب مرة ثانية','bad')};
+document.getElementById('sk').onclick=()=>{S.done=true;draw('الجواب: '+esc(names(it)[0]),'bad')}};draw()}
+function soloEnd(){app.innerHTML=`<h1>${S.score} من ${S.q.length}</h1><p class="sub">كل جواب صح بنقطة.</p>
+<div class="row"><button class="btn" id="ag">العب مرة ثانية</button><button class="btn ghost" id="hm">الرئيسية</button></div>`;
+document.getElementById('ag').onclick=soloStart;document.getElementById('hm').onclick=home}
+
+const BL=typeof BUILT!=='undefined'?BUILT:[];let _l=BL.length;
+const start=()=>{LIB=shuffle(LIB);SEL=new Set(cats());home()};if(!_l)start();
+BL.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,c:o.c||'الماركات والشركات'});if(--_l===0)start()};img.src=o.s});
+}
+</script>
+</body>
+</html>
