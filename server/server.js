@@ -8,8 +8,8 @@ const { Server } = require('socket.io');
 
 const ROOT = path.join(__dirname, '..');
 const raw = fs.readFileSync(path.join(ROOT, 'logos.js'), 'utf8');
-const ITEMS = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)).map((o, i) => ({ id: i, n: o.n, s: o.s, c: o.c }));
-const CAT_ORDER = ['الأعلام العربية', 'أعلام العالم', 'السيارات', 'التواصل الاجتماعي', 'التطبيقات والإنترنت', 'الترفيه والموسيقى', 'الألعاب', 'التقنية والإلكترونيات', 'الملابس والرياضة', 'المطاعم والمشروبات', 'الطيران', 'البنوك والمال', 'شركات متنوعة'];
+const ITEMS = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)).map((o, i) => ({ id: i, n: o.n, s: o.s, c: o.c, x: o.x }));
+const CAT_ORDER = ['الأعلام العربية', 'أعلام العالم', 'السيارات', 'التواصل الاجتماعي', 'التطبيقات والإنترنت', 'الترفيه والموسيقى', 'الألعاب', 'التقنية والإلكترونيات', 'الملابس والرياضة', 'الدوريات والبطولات', 'المطاعم والمشروبات', 'الطيران', 'البنوك والمال', 'شركات متنوعة'];
 const CATS = CAT_ORDER.map(c => ({ c, n: ITEMS.filter(it => it.c === c).length })).filter(x => x.n);
 
 // مطابقة الإجابة (نفس منطق النسخة الفردية)
@@ -18,7 +18,7 @@ const norm = s => String(s).toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أ
 const lev = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1)); p = q } return p[b.length] };
 const tol = n => n <= 3 ? 0 : n <= 5 ? 1 : n <= 9 ? 2 : 3;
 const names = it => it.n.split(/[،,]/).map(s => s.trim()).filter(Boolean);
-const match = (inp, it) => { const x = norm(inp); if (!x || GEN.includes(x)) return false; return names(it).some(a => { const y = norm(a); return y && lev(x, y) <= tol(y.length) }) };
+const match = (inp, it) => { const x = norm(inp); if (!x || GEN.includes(x)) return false; return names(it).some(a => { const y = norm(a); return y && lev(x, y) <= (it.x ? 0 : tol(y.length)) }) };
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
 
 const app = express();

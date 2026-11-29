@@ -37,10 +37,10 @@ h2 small{color:var(--soft);font-weight:400;font-size:15px}
 <div class="jump" id="jp"></div>
 <div id="out"></div>
 </main>
-<script src="logos.js?v=52"></script>
+<script src="logos.js?v=53"></script>
 <script>
 {
-const ORDER=['الأعلام العربية','أعلام العالم','السيارات','التواصل الاجتماعي','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','المطاعم والمشروبات','الطيران','البنوك والمال','شركات متنوعة'];
+const ORDER=['الأعلام العربية','أعلام العالم','السيارات','التواصل الاجتماعي','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','الدوريات والبطولات','المطاعم والمشروبات','الطيران','البنوك والمال','شركات متنوعة'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 const all=BUILT.slice();const cats=ORDER.filter(c=>all.some(x=>x.c===c));all.forEach(x=>{if(!cats.includes(x.c))cats.push(x.c)});

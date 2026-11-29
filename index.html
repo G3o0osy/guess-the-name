@@ -61,16 +61,16 @@ input[type=text]{width:100%;font:16px Cairo,sans-serif;min-height:48px;border-ra
 </head>
 <body>
 <main class="wrap" id="app"><p class="sub">جاري التحميل…</p></main>
-<script src="logos.js?v=52"></script>
+<script src="logos.js?v=53"></script>
 <script>
 {
-const CATS=['الأعلام العربية','أعلام العالم','السيارات','التواصل الاجتماعي','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','المطاعم والمشروبات','الطيران','البنوك والمال','شركات متنوعة'];
+const CATS=['الأعلام العربية','أعلام العالم','السيارات','التواصل الاجتماعي','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','الدوريات والبطولات','المطاعم والمشروبات','الطيران','البنوك والمال','شركات متنوعة'];
 const GEN=["شركه","مطعم","بنك","مصرف","تطبيق","متجر","لعبه","برنامج","شعار","ماركه","دوله","علم","سياره"];
 const norm=s=>s.toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-يa-z0-9\s]/g,'').split(/\s+/).filter(Boolean).map(w=>w.startsWith('ال')&&w.length>3?w.slice(2):w).join('');
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=q}return p[b.length]};
 const tol=n=>n<=3?0:n<=5?1:n<=9?2:3;
 const names=it=>it.name.split(/[،,]/).map(s=>s.trim()).filter(Boolean);
-const match=(inp,it)=>{const x=norm(inp);if(!x||GEN.includes(x))return false;return names(it).some(a=>{const y=norm(a);return y&&lev(x,y)<=tol(y.length)})};
+const match=(inp,it)=>{const x=norm(inp);if(!x||GEN.includes(x))return false;return names(it).some(a=>{const y=norm(a);return y&&lev(x,y)<=(it.x?0:tol(y.length))})};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const app=document.getElementById('app');
@@ -184,7 +184,7 @@ document.getElementById('ag').onclick=soloStart;document.getElementById('hm').on
 
 const BL=typeof BUILT!=='undefined'?BUILT:[];let _l=BL.length;
 const start=()=>{LIB=shuffle(LIB);SEL=new Set(cats());home()};if(!_l)start();
-BL.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,c:o.c||'الماركات والشركات'});if(--_l===0)start()};img.src=o.s});
+BL.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,x:o.x,c:o.c||'الماركات والشركات'});if(--_l===0)start()};img.src=o.s});
 }
 </script>
 </body>
