@@ -543,8 +543,7 @@ app.innerHTML=`<button class="back" id="bh">رجوع</button><h1>خمّن الش
 <h3>الفئات</h3><div class="chips"><button class="chip ${all?'on':''}" id="ca">الكل</button>${cs.map(k=>`<button class="chip ${SEL.has(k)?'on':''}" data-c="${esc(k)}"><span class="e">${emo(k)}</span>${esc(k)}<small>${count(k)}</small></button>`).join('')}</div>
 <h3>طريقة اللعب</h3><div class="modes"><button class="mode" id="mh"><span class="em">🎤</span><b>وضع المضيف</b><span>للجلسات: اعرضها على التلفزيون، والمضيف يوزع النقاط</span></button>
 <button class="mode" id="ms"><span class="em">🎯</span><b>لعب فردي</b><span>اكتب الاسم، ونقبل الإجابة القريبة</span></button></div><div class="err" id="er"></div>
-<button class="mode" id="ml" style="width:100%;margin-top:4px"><span class="em">📸</span><b>أضف صورك</b><span>سوّ فئة خاصة فيك: لاعبين، ممثلين، أي شي، وارفع صورها وسمّها</span></button>
-<p class="note">${n} صورة في الفئات المختارة. الصور اللي تضيفها أنت تبقى في جهازك بس ولا تترفع لأي مكان، وتنمسح إذا سكّرت الصفحة.</p>`;
+<button class="mode" id="ml" style="width:100%;margin-top:4px"><span class="em">📸</span><b>أضف صورك</b><span>سوّ فئة خاصة فيك: لاعبين، ممثلين، أي شي، وارفع صورها وسمّها</span></button>`;
 document.getElementById('bh').onclick=hub;document.getElementById('ca').onclick=()=>{SEL=all?new Set():new Set(cs);home()};
 app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;SEL.has(k)?SEL.delete(k):SEL.add(k);home()});
 document.getElementById('ml').onclick=library;
