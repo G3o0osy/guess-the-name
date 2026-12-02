@@ -484,7 +484,7 @@ h1 .wave.q{font-size:1.35em;animation:wvq 2.4s ease-in-out infinite;transform-or
 :root[data-theme] h1 .wave.q{-webkit-text-stroke:2px var(--k-out,#1d2147);paint-order:stroke fill;text-shadow:0 5px 0 var(--k-out,#1d2147)}
 :root[data-theme=sj] h1 .wave.q,:root[data-theme=sjk] h1 .wave.q{-webkit-text-stroke:0;text-shadow:0 4px 0 #0003}
 </style>
-<script>{const q=new URLSearchParams(location.search).get('theme');try{if(q)localStorage.setItem('gtn-theme',q)}catch(e){}let t=q;try{t=t||localStorage.getItem('gtn-theme')}catch(e){}if(t&&t!=='default')document.documentElement.dataset.theme=t}</script>
+<script>{const q=new URLSearchParams(location.search).get('theme');try{if(q)localStorage.setItem('gtn-theme',q)}catch(e){}let t=q;try{t=t||localStorage.getItem('gtn-theme')}catch(e){}t=t||'maroon';if(t!=='default')document.documentElement.dataset.theme=t}</script>
 </head>
 <body>
 <canvas id="cf"></canvas><main class="wrap" id="app"><p class="sub">جاري التحميل…</p></main>
