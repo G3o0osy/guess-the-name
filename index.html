@@ -58,48 +58,42 @@ input[type=text]{width:100%;font:16px Cairo,sans-serif;min-height:48px;border-ra
 .note{color:var(--soft);font-size:13px;margin-top:22px}
 .err{color:var(--bad);font-size:14px;min-height:20px}
 
-/* ===== لمسة فرح ===== */
-:root{--p1:#ff6b3d;--p2:#ffd23f;--p3:#3ec6ff;--p4:#9b5cff;--p5:#1fae72;--p6:#ff4f9a}
-body{background:
- radial-gradient(circle at 8% 12%,color-mix(in srgb,var(--p2) 28%,transparent) 0 120px,transparent 260px),
- radial-gradient(circle at 92% 18%,color-mix(in srgb,var(--p3) 24%,transparent) 0 110px,transparent 250px),
- radial-gradient(circle at 85% 88%,color-mix(in srgb,var(--p6) 20%,transparent) 0 120px,transparent 280px),
- radial-gradient(circle at 10% 90%,color-mix(in srgb,var(--p4) 20%,transparent) 0 110px,transparent 260px),
- var(--bg);background-attachment:fixed;min-height:100vh}
-h1{background:linear-gradient(90deg,var(--p1),var(--p6) 35%,var(--p4) 65%,var(--p3));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
-h1 .wave{display:inline-block;background:none;-webkit-text-fill-color:initial;color:initial;animation:wv 2.4s ease-in-out infinite}
+/* ===== الهوية: مرجاني + أصفر شمسي + كحلي. ستايل ملصقات مرح ===== */
+:root{--co:#ff6b3d;--co2:#e5532a;--sun:#ffd23f;--nv:#1d2147;--eb:light-dark(#1d2147,#4a5096);--es:light-dark(#1d2147,#04050f);--cream:light-dark(#fff8ec,#12152e)}
+body{background:radial-gradient(circle,light-dark(#ffd23f40,#ffd23f14) 2px,transparent 2.5px) 0 0/26px 26px,var(--cream);min-height:100vh}
+h1{color:var(--co);text-shadow:3px 3px 0 var(--sun);letter-spacing:-.5px}
+h1 .wave{display:inline-block;text-shadow:none;animation:wv 2.4s ease-in-out infinite}
 @keyframes wv{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}}
-.btn{box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 65%,#000);transition:transform .08s,box-shadow .08s;background:linear-gradient(180deg,#ff8a5c,var(--acc))}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 65%,#000)}
-.btn.ghost{background:var(--card);box-shadow:0 4px 0 var(--line)}
-.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
-.mode{position:relative;overflow:hidden;border:0;box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .15s;color:#fff}
-.mode:hover{transform:translateY(-3px) rotate(-.5deg)}
-.mode span{color:#ffffffde}
-#mh{background:linear-gradient(135deg,#ff6b3d,#ff4f9a)}
-#ms{background:linear-gradient(135deg,#3ec6ff,#9b5cff)}
-#ml{background:linear-gradient(135deg,#1fae72,#3ec6ff)}
-.mode{padding-inline-end:76px}.mode .em{position:absolute;inset-inline-end:14px;top:10px;font-size:40px;opacity:.9;transform:rotate(12deg)}
-.chip{transition:transform .1s;box-shadow:0 3px 0 var(--line)}
-.chip:active{transform:translateY(2px)}
+h3{display:inline-block;background:var(--sun);color:var(--nv);padding:0 12px;border-radius:8px;transform:rotate(-1.5deg)}
+.btn{background:var(--co);box-shadow:0 5px 0 var(--co2);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--co2)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--eb);box-shadow:0 4px 0 var(--es)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--es)}
+.mode{position:relative;border:2.5px solid var(--eb);box-shadow:5px 5px 0 var(--es);transition:transform .12s,box-shadow .12s;padding-inline-end:76px}
+.mode:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--es)}
+.mode:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--es)}
+#mh{background:var(--co);color:#fff}#mh span{color:#fff}
+#ms{background:var(--sun);color:var(--nv)}#ms span{color:#1d2147cc}
+#ml{background:var(--card);color:var(--ink)}
+.mode .em{position:absolute;inset-inline-end:14px;top:12px;font-size:38px;transform:rotate(10deg)}
+.chip{border:2px solid var(--eb);box-shadow:0 3px 0 var(--es);transition:transform .08s}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--es)}
+.chip.on{background:var(--co);border-color:var(--eb);color:#fff}
 .chip .e{margin-inline-end:6px}
-.chips .chip.on:nth-child(6n+1){background:var(--p1);border-color:var(--p1)}
-.chips .chip.on:nth-child(6n+2){background:var(--p4);border-color:var(--p4)}
-.chips .chip.on:nth-child(6n+3){background:var(--p3);border-color:var(--p3)}
-.chips .chip.on:nth-child(6n+4){background:var(--p5);border-color:var(--p5)}
-.chips .chip.on:nth-child(6n+5){background:var(--p6);border-color:var(--p6)}
-.chips .chip.on:nth-child(6n){background:#f0a500;border-color:#f0a500}
-.chip.on{box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.stage{border:7px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--p2),var(--p1),var(--p6),var(--p4),var(--p3)) border-box;box-shadow:0 14px 30px rgba(0,0,0,.18);animation:pop .38s cubic-bezier(.3,1.5,.6,1)}
-@keyframes pop{from{transform:scale(.85) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+.stage{border:6px solid var(--eb);box-shadow:8px 8px 0 var(--sun);animation:pop .38s cubic-bezier(.3,1.5,.6,1)}
+@keyframes pop{from{transform:scale(.88) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
 .stage.shake{animation:shk .4s}
 @keyframes shk{20%{transform:translateX(-10px) rotate(-1deg)}40%{transform:translateX(9px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
-.stage .ans{background:linear-gradient(90deg,#1fae72,#18a0a0)}
-.timer{height:12px;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
-.timer i{background:linear-gradient(90deg,var(--p5),var(--p2),var(--p1))}
-.meta span{background:var(--card);border-radius:999px;padding:2px 12px;font-weight:700;box-shadow:0 2px 0 var(--line)}
+.stage .ans{background:var(--nv);border-top:4px solid var(--sun)}
+.tag{margin-top:6px}
+.timer{height:12px;border:2px solid var(--eb);background:var(--card)}
+.timer i{background:var(--co)}
+.meta span{background:var(--sun);color:var(--nv);border-radius:999px;padding:2px 12px;font-weight:800}
+input[type=text]{border:2px solid var(--eb)}
 .msg.ok{font-size:20px;animation:pop .35s}
-.board li:first-child{background:linear-gradient(90deg,color-mix(in srgb,var(--p2) 35%,var(--card)),var(--card));border-color:var(--p2)}
+.board li{border:2px solid var(--eb);box-shadow:0 3px 0 var(--es)}
+.board li:first-child{background:var(--sun);color:var(--nv);border-color:var(--eb)}
+.board li:first-child b{color:var(--nv)}
 .board li:first-child span::before{content:"👑 "}
 .board li:nth-child(2) span::before{content:"🥈 "}.board li:nth-child(3) span::before{content:"🥉 "}
 #cf{position:fixed;inset:0;pointer-events:none;z-index:50}
@@ -123,8 +117,8 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const EMO={'الأعلام العربية':'🌙','أعلام العالم':'🌍','السيارات':'🚗','التطبيقات والإنترنت':'📱','الترفيه والموسيقى':'🎬','الألعاب':'🎮','التقنية والإلكترونيات':'💻','الملابس والرياضة':'👟','الأزياء والمجوهرات والتجميل':'💍','الدوريات والبطولات':'🏆','أندية كرة القدم':'⚽','المنتخبات':'🥅','المطاعم والمشروبات':'🍔','الطيران':'✈️','البنوك والمال':'💰','العملات الرقمية':'🪙','الجهات الحكومية':'🏛️','شركات متنوعة':'🏢'};
 const emo=k=>EMO[k]||'⭐';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function confetti(n=120){if(RM)return;const c=document.getElementById('cf'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=['#ff6b3d','#ffd23f','#3ec6ff','#9b5cff','#1fae72','#ff4f9a'];
-const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:col[Math.random()*6|0],a:Math.random()*6,s:Math.random()*.3-.15}));let t=0;
+function confetti(n=120){if(RM)return;const c=document.getElementById('cf'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=['#ff6b3d','#ffd23f','#1d2147','#ff6b3d','#ffd23f','#ffffff'];
+const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:col[Math.random()*col.length|0],a:Math.random()*6,s:Math.random()*.3-.15}));let t=0;
 (function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++t<140)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})()}
 const app=document.getElementById('app');
 let LIB=[],S={},tick=null,SEL=null;
