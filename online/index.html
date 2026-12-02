@@ -100,8 +100,7 @@ h1 .wave.q{font-size:1.35em;animation:wvq 2.4s ease-in-out infinite;transform-or
 
 :root{--qo:#2a0613}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-.stage:has(.ans){place-items:start center}
-.stage:has(.ans) img{max-height:66%;max-width:80%;margin-top:7%}
+.ansb{position:relative;z-index:2;max-width:360px;width:86%;margin:-30px auto 14px;text-align:center;font:400 clamp(26px,6vw,36px)/1.25 Lalezar,Cairo,sans-serif;padding:6px 14px;border-radius:14px;background:#ffc400;color:#3a2600;border:4px solid #2a0613;box-shadow:inset 0 -5px 0 #c99000,0 5px 0 #2a0613}
 </style>
 </head>
 <body>
@@ -181,7 +180,7 @@ updQ();const step=()=>{const left=Math.max(0,Q?Q.ends-Date.now():0),b=$('bar'),t
 function updQ(){const pl=$('pl');if(!pl||!R)return;pl.innerHTML=R.players.filter(p=>p.plays).map(p=>`<li class="${p.got?'got':''} ${p.on?'':'off'}"><span>${esc(p.name)}</span><span>${p.got?'عرفها':'...'}</span></li>`).join('')}
 
 function reveal(){const r=REV,fl=r.c.includes('أعلام'),h=isHost();
-app.innerHTML=`<div class="stage"><img src="${esc(r.src)}" alt="" class="${fl?'flag':''}"><div class="ans">${esc(r.answer)}</div></div><span class="tag">${esc(r.c)}</span>
+app.innerHTML=`<div class="stage"><img src="${esc(r.src)}" alt="" class="${fl?'flag':''}"></div><div class="ansb">${esc(r.answer)}</div><span class="tag">${esc(r.c)}</span>
 <div class="win">${r.winners.length?r.winners.map((w,i)=>`${esc(w.name)} <b style="color:var(--ok)">+${w.pts}</b> <span style="font-size:12px">(${w.sec} ث)</span>`).join(' ، '):'ولا أحد عرفها'}</div>
 <h3>النقاط</h3><ul class="plist">${R.players.filter(p=>p.plays).sort((a,b)=>b.score-a.score).map(p=>`<li class="${p.on?'':'off'}"><span>${esc(p.name)}</span><b>${p.score}</b></li>`).join('')}</ul>
 ${h?`<button class="btn wide" id="nx">${r.last?'النتيجة النهائية':'الصورة اللي بعدها'}</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف</p>`}`;
