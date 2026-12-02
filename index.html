@@ -61,7 +61,7 @@ input[type=text]{width:100%;font:16px Cairo,sans-serif;min-height:48px;border-ra
 </head>
 <body>
 <main class="wrap" id="app"><p class="sub">جاري التحميل…</p></main>
-<script src="logos.js?v=94"></script>
+<script src="logos.js?v=95"></script>
 <script>
 {
 const CATS=['الأعلام العربية','أعلام العالم','السيارات','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','الأزياء والمجوهرات والتجميل','الدوريات والبطولات','أندية كرة القدم','المنتخبات','المطاعم والمشروبات','الطيران','البنوك والمال','العملات الرقمية','الجهات الحكومية','شركات متنوعة'];
@@ -81,9 +81,9 @@ const count=k=>LIB.filter(it=>it.c===k&&names(it).length).length;
 const ready=()=>LIB.filter(it=>names(it).length&&SEL.has(it.c));
 const userCats=()=>[...new Set(LIB.filter(it=>it.u).map(it=>it.c))];
 
-function paint(cv,it){const img=it.img,R=440;cv.width=R;cv.height=R;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,R,R);
+function paint(cv,it){const img=it.img,R=440,d=Math.min(window.devicePixelRatio||1,3),P=Math.round(R*d);cv.width=P;cv.height=P;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.fillStyle='#fff';x.fillRect(0,0,R,R);
 const fl=it.c.includes('أعلام'),f=fl?.9:.86,sc=Math.min((R*f)/img.naturalWidth,(R*f)/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc,ox=(R-w)/2,oy=(R-h)/2;
-x.imageSmoothingEnabled=true;x.drawImage(img,ox,oy,w,h);if(fl){x.strokeStyle='#d6d2ca';x.lineWidth=2;x.strokeRect(ox,oy,w,h)}}
+x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,ox,oy,w,h);if(fl){x.strokeStyle='#d6d2ca';x.lineWidth=2;x.strokeRect(ox,oy,w,h)}}
 const stage=(it,show)=>`<div class="stage"><canvas id="cv"></canvas>${show?`<div class="ans">${esc(names(it)[0])}</div>`:''}</div><span class="tag">${esc(it.c)}</span>`;
 const drawCv=it=>{const c=document.getElementById('cv');if(c)paint(c,it)};
 
