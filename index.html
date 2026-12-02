@@ -364,6 +364,73 @@ input[type=text]{border:2px solid var(--eb)}
 [data-theme=sjk] h1{font-family:Lalezar,Cairo,sans-serif}
 [data-theme=sjk] body.home h1{text-shadow:0 4px 0 #0d1030}
 [data-theme=sjk] .board b{color:#1e6bff}
+
+/* ===== ثيم طاولة: ليلة ورق في المجلس. جوخ أخضر، أوراق لعب، فيش ===== */
+[data-theme=table]{color-scheme:dark;--felt:#0f6b4f;--felt2:#0a4d39;--paper:#fffaf0;--ink:#fff3d6;--soft:#bfe3d2;--red:#c8102e;--gold:#f2c14e;--coal:#1c1c1c;--card:#0d5a42;--line:#0a4d39}
+.suits{display:none}
+[data-theme=table] body{background:radial-gradient(ellipse at 50% 35%,#13805e 0,var(--felt) 45%,var(--felt2) 100%) fixed;min-height:100vh}
+[data-theme=table] body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-radial-gradient(circle at 30% 30%,#ffffff05 0 1px,transparent 1px 3px);z-index:0}
+[data-theme=table] .wrap{position:relative;z-index:1}
+[data-theme=table] h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;color:var(--paper);font-size:clamp(48px,11vw,76px);text-align:center;text-shadow:0 4px 0 var(--felt2),0 7px 14px #0006;margin-bottom:0}
+[data-theme=table] h1 .wave{display:none}
+[data-theme=table] .suits{display:flex;justify-content:center;gap:14px;font-size:22px;margin:2px 0 6px}
+[data-theme=table] .suits i{font-style:normal;color:var(--paper);opacity:.9}
+[data-theme=table] .suits i:nth-child(2),[data-theme=table] .suits i:nth-child(4){color:#ff5a6e}
+[data-theme=table] .sub{color:var(--soft);text-align:center}
+[data-theme=table] h3{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:24px;color:var(--gold);background:none;transform:none;padding:0;text-align:center;margin:26px 0 12px}
+/* الفئات = أوراق لعب. المختارة مكشوفة، والمتروكة مقلوبة */
+[data-theme=table] .chips:has(#ca){display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+[data-theme=table] .chips:has(#ca) .chip{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:108px;padding:10px 6px;border-radius:12px;border:0;background:var(--paper);color:var(--coal);font:700 14px/1.3 Cairo,sans-serif;text-align:center;box-shadow:0 3px 0 #d9cfb8,0 6px 12px #0004;transition:transform .25s}
+[data-theme=table] .chips:has(#ca) .chip .e{font-size:30px;margin:0}
+[data-theme=table] .chips:has(#ca) .chip small{position:absolute;top:6px;inset-inline-start:8px;font:800 12px Cairo,sans-serif;color:var(--red);opacity:1;margin:0}
+[data-theme=table] .chips:has(#ca) .chip:not(.on){background:repeating-linear-gradient(45deg,#ffffff14 0 6px,transparent 6px 12px),var(--red);color:#ffe7c2;box-shadow:inset 0 0 0 4px var(--paper),0 3px 0 #7d0a1d,0 6px 12px #0004}
+[data-theme=table] .chips:has(#ca) .chip:not(.on) .e{filter:grayscale(1) brightness(1.6);opacity:.5}
+[data-theme=table] .chips:has(#ca) .chip:not(.on) small{color:#ffe7c2}
+[data-theme=table] .chips:has(#ca) .chip:active{transform:rotateY(25deg) scale(.96)}
+[data-theme=table] #ca{background:var(--gold)!important;color:var(--coal)!important;box-shadow:0 3px 0 #b8892a,0 6px 12px #0004!important}
+[data-theme=table] .chip{font:700 15px Cairo,sans-serif;background:var(--paper);color:var(--coal);border:0;border-radius:999px;box-shadow:0 3px 0 #d9cfb8}
+[data-theme=table] .chip.on{background:var(--gold);color:var(--coal);box-shadow:0 3px 0 #b8892a}
+/* الأزرار = لوحات ذهبية */
+[data-theme=table] .btn{font:800 17px Cairo,sans-serif;background:var(--gold);color:var(--coal);border-radius:12px;box-shadow:0 4px 0 #b8892a;border:0}
+[data-theme=table] .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8892a}
+[data-theme=table] .btn.ghost{background:transparent;color:var(--paper);border:2px solid #ffffff55;box-shadow:none}
+[data-theme=table] .btn:focus-visible,[data-theme=table] .chip:focus-visible,[data-theme=table] .mode:focus-visible,[data-theme=table] input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* طرق اللعب = أوراق كبيرة على الطاولة */
+[data-theme=table] .mode{position:relative;background:var(--paper);color:var(--coal);border:0;border-radius:16px;padding:22px 22px 22px 70px;box-shadow:0 4px 0 #d9cfb8,0 10px 20px #0005;transition:transform .15s}
+[data-theme=table] .mode b{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:28px}
+[data-theme=table] .mode span{color:#4a4a4a}
+[data-theme=table] .mode .em{display:none}
+[data-theme=table] .mode::before{position:absolute;top:12px;inset-inline-end:16px;font-size:34px;line-height:1}
+[data-theme=table] #mh::before{content:"♥";color:var(--red)}
+[data-theme=table] #ms::before{content:"♠";color:var(--coal)}
+[data-theme=table] #mh,[data-theme=table] #ms{background:var(--paper);color:var(--coal)}[data-theme=table] #mh span,[data-theme=table] #ms span{color:#4a4a4a}
+[data-theme=table] #mh{transform:rotate(-1.5deg)}[data-theme=table] #ms{transform:rotate(1.5deg)}
+[data-theme=table] .mode:hover{transform:rotate(0) translateY(-4px)}
+[data-theme=table] #ml{background:repeating-linear-gradient(45deg,#ffffff14 0 6px,transparent 6px 12px),var(--red);color:#fff3d6;box-shadow:inset 0 0 0 5px var(--paper),0 4px 0 #7d0a1d,0 10px 20px #0005}
+[data-theme=table] #ml::before{content:"♦";color:var(--gold)}
+[data-theme=table] #ml span{color:#ffe7c2}
+/* ساحة اللعب = ورقة في نص الطاولة */
+[data-theme=table] .stage{border:0;border-radius:22px;background:var(--paper);padding:0;box-shadow:0 6px 0 #d9cfb8,0 18px 30px #0007;overflow:visible}
+[data-theme=table] .stage canvas{border-radius:22px}
+[data-theme=table] .stage::before,[data-theme=table] .stage::after{content:attr(data-e);position:absolute;font-size:26px;line-height:1;z-index:2}
+[data-theme=table] .stage::before{top:12px;inset-inline-start:14px}
+[data-theme=table] .stage::after{bottom:12px;inset-inline-end:14px;transform:rotate(180deg)}
+[data-theme=table] .stage.rev{animation:flip .55s cubic-bezier(.3,1.3,.5,1)}
+@keyframes flip{0%{transform:perspective(900px) rotateY(90deg)}100%{transform:perspective(900px) rotateY(0)}}
+[data-theme=table] .stage .ans{inset:auto 14px 14px 14px;border-radius:12px;background:var(--red);color:#fff3d6;font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:clamp(26px,6vw,36px);box-shadow:0 4px 0 #7d0a1d;z-index:3}
+[data-theme=table] .stage.rev::after{display:none}
+[data-theme=table] .stage.shake{animation:shk .4s}
+[data-theme=table] .tag{color:var(--soft);margin-top:14px}
+[data-theme=table] .meta span{background:var(--coal);color:var(--gold);border-radius:999px;padding:3px 14px;font-weight:800;box-shadow:inset 0 0 0 2px #ffffff22}
+[data-theme=table] .timer{height:10px;background:#0006;border:0}
+[data-theme=table] .timer i{background:var(--gold)}
+[data-theme=table] input[type=text]{background:var(--paper);color:var(--coal);border:0;border-radius:12px;box-shadow:inset 0 2px 0 #d9cfb8;font-weight:700}
+[data-theme=table] .msg.ok{color:var(--gold)}[data-theme=table] .msg.bad{color:#ffb3bd}
+[data-theme=table] .board li{background:var(--paper);color:var(--coal);border:0;box-shadow:0 3px 0 #d9cfb8}
+[data-theme=table] .board li:first-child{background:var(--gold)}
+[data-theme=table] .board b{color:var(--red)}
+[data-theme=table] .note,[data-theme=table] .err{color:var(--soft)}
+[data-theme=table] .drop,[data-theme=table] .item{background:var(--felt2);border-color:#ffffff33}
 </style>
 <script>{const q=new URLSearchParams(location.search).get('theme');try{if(q)localStorage.setItem('gtn-theme',q)}catch(e){}let t=q;try{t=t||localStorage.getItem('gtn-theme')}catch(e){}if(t&&t!=='default')document.documentElement.dataset.theme=t}</script>
 </head>
@@ -384,7 +451,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const EMO={'الأعلام العربية':'🌙','أعلام العالم':'🌍','السيارات':'🚗','التطبيقات والإنترنت':'📱','الترفيه والموسيقى':'🎬','الألعاب':'🎮','التقنية والإلكترونيات':'💻','الملابس والرياضة':'👟','الأزياء والمجوهرات والتجميل':'💍','الدوريات والبطولات':'🏆','أندية كرة القدم':'⚽','المنتخبات':'🥅','المطاعم والمشروبات':'🍔','الطيران':'✈️','البنوك والمال':'💰','العملات الرقمية':'🪙','الجهات الحكومية':'🏛️','شركات متنوعة':'🏢'};
 const emo=k=>EMO[k]||'⭐';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function confetti(n=120){if(RM)return;const c=document.getElementById('cf'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=({sjk:['#ff2d7a','#ffc400','#1e6bff','#3b2fd0','#ffffff'],rb:['#ff4d5e','#ff9f1a','#ffd21f','#2ecc71','#2f8bff','#a05cff'],po:['#ff7a1a','#ffb21a','#8a4dff','#ffffff','#ffd166'],green:['#ffc400','#ff5a3d','#1fb25a','#ffffff','#fff27a'],kalak:['#ffc400','#ff2d7a','#1e6bff','#ffffff','#9dff6b'],sj:['#ff813f','#ec2224','#ffbe27','#00b0c4','#a90000']})[document.documentElement.dataset.theme]||['#ff6b3d','#ffd23f','#1d2147','#ff6b3d','#ffd23f','#ffffff'];
+function confetti(n=120){if(RM)return;const c=document.getElementById('cf'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=({table:['#fffaf0','#c8102e','#f2c14e','#1c1c1c','#fffaf0'],sjk:['#ff2d7a','#ffc400','#1e6bff','#3b2fd0','#ffffff'],rb:['#ff4d5e','#ff9f1a','#ffd21f','#2ecc71','#2f8bff','#a05cff'],po:['#ff7a1a','#ffb21a','#8a4dff','#ffffff','#ffd166'],green:['#ffc400','#ff5a3d','#1fb25a','#ffffff','#fff27a'],kalak:['#ffc400','#ff2d7a','#1e6bff','#ffffff','#9dff6b'],sj:['#ff813f','#ec2224','#ffbe27','#00b0c4','#a90000']})[document.documentElement.dataset.theme]||['#ff6b3d','#ffd23f','#1d2147','#ff6b3d','#ffd23f','#ffffff'];
 const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:col[Math.random()*col.length|0],a:Math.random()*6,s:Math.random()*.3-.15}));let t=0;
 (function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++t<140)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})()}
 const app=document.getElementById('app');new MutationObserver(()=>document.body.classList.toggle('home',!!app.querySelector('#mh'))).observe(app,{childList:true});
@@ -398,11 +465,11 @@ const userCats=()=>[...new Set(LIB.filter(it=>it.u).map(it=>it.c))];
 function paint(cv,it){const img=it.img,R=440,d=Math.min(window.devicePixelRatio||1,3),P=Math.round(R*d);cv.width=P;cv.height=P;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.fillStyle='#fff';x.fillRect(0,0,R,R);
 const fl=it.c.includes('أعلام'),f=fl?.9:.86,sc=Math.min((R*f)/img.naturalWidth,(R*f)/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc,ox=(R-w)/2,oy=(R-h)/2;
 x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,ox,oy,w,h);if(fl){x.strokeStyle='#d6d2ca';x.lineWidth=2;x.strokeRect(ox,oy,w,h)}}
-const stage=(it,show)=>`<div class="stage"><canvas id="cv"></canvas>${show?`<div class="ans">${esc(names(it)[0])}</div>`:''}</div><span class="tag">${esc(it.c)}</span>`;
+const stage=(it,show)=>`<div class="stage${show?' rev':''}" data-e="${emo(it.c)}"><canvas id="cv"></canvas>${show?`<div class="ans">${esc(names(it)[0])}</div>`:''}</div><span class="tag">${esc(it.c)}</span>`;
 const drawCv=it=>{const c=document.getElementById('cv');if(c)paint(c,it)};
 
 function home(){stop();const n=ready().length,cs=cats(),all=cs.every(k=>SEL.has(k));
-app.innerHTML=`<h1>خمّن الاسم <span class="wave">🤔</span></h1><p class="sub">تطلع لك صورة، وأنت تخمّن اسمها. اختار الفئات اللي تبيها وابدأ.</p>
+app.innerHTML=`<h1>خمّن الاسم <span class="wave">🤔</span></h1><div class="suits" aria-hidden="true"><i>♠</i><i>♥</i><i>♣</i><i>♦</i></div><p class="sub">تطلع لك صورة، وأنت تخمّن اسمها. اختار الفئات اللي تبيها وابدأ.</p>
 <h3>الفئات</h3><div class="chips"><button class="chip ${all?'on':''}" id="ca">الكل</button>${cs.map(k=>`<button class="chip ${SEL.has(k)?'on':''}" data-c="${esc(k)}"><span class="e">${emo(k)}</span>${esc(k)}<small>${count(k)}</small></button>`).join('')}</div>
 <h3>طريقة اللعب</h3><div class="modes"><button class="mode" id="mh"><span class="em">🎤</span><b>وضع المضيف</b><span>للجلسات: اعرضها على التلفزيون، والمضيف يوزع النقاط</span></button>
 <button class="mode" id="ms"><span class="em">🎯</span><b>لعب فردي</b><span>اكتب الاسم، ونقبل الإجابة القريبة</span></button></div><div class="err" id="er"></div>
