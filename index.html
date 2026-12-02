@@ -515,7 +515,7 @@ const ready=()=>LIB.filter(it=>names(it).length&&SEL.has(it.c));
 const userCats=()=>[...new Set(LIB.filter(it=>it.u).map(it=>it.c))];
 
 function paint(cv,it){const img=it.img,R=440,d=Math.min(window.devicePixelRatio||1,3),P=Math.round(R*d);cv.width=P;cv.height=P;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.fillStyle='#fff';x.fillRect(0,0,R,R);
-const fl=it.c.includes('أعلام'),f=fl?.9:.86,sc=Math.min((R*f)/img.naturalWidth,(R*f)/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc,ox=(R-w)/2,oy=(R-h)/2;
+const fl=it.c.includes('أعلام'),f=fl?.9:.86,an=cv.parentElement&&cv.parentElement.querySelector('.ans'),bh=an?Math.min(R*.32,(an.offsetHeight||64)/(cv.parentElement.clientWidth||R)*R+8):0,AH=R-bh,sc=Math.min((R*f)/img.naturalWidth,(AH*(an?.9:f))/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc,ox=(R-w)/2,oy=(AH-h)/2;
 x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,ox,oy,w,h);if(fl){x.strokeStyle='#d6d2ca';x.lineWidth=2;x.strokeRect(ox,oy,w,h)}}
 const stage=(it,show)=>`<div class="stage${show?' rev':''}" data-e="${emo(it.c)}"><canvas id="cv"></canvas>${show?`<div class="ans">${esc(names(it)[0])}</div>`:''}</div><span class="tag">${esc(it.c)}</span>`;
 const drawCv=it=>{const c=document.getElementById('cv');if(c)paint(c,it)};
