@@ -505,6 +505,15 @@ h1.brand{font-size:clamp(64px,16vw,104px)!important;margin-top:6px}
 body{min-height:100vh;min-height:100dvh}
 </style>
 <script>try{localStorage.removeItem('gtn-theme')}catch(e){}document.documentElement.dataset.theme='maroon'</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6e1230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="خمّن">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head>
 <body>
 <canvas id="cf"></canvas><main class="wrap" id="app"><p class="sub">جاري التحميل…</p></main>
@@ -641,5 +650,6 @@ const start=()=>{LIB=shuffle(LIB);SEL=new Set(cats());location.hash==='#logo'?ho
 BL.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,x:o.x,c:o.c||'الماركات والشركات'});if(--_l===0)start()};img.src=o.s});
 }
 </script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}))</script>
 </body>
 </html>

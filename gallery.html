@@ -57,6 +57,15 @@ input{background:#fff;color:#2a0613;border:3px solid #2a0613}
 .back{display:inline-flex;align-items:center;margin-bottom:10px;text-decoration:none;font:900 17px Cairo,sans-serif;min-height:48px;padding:0 22px;border-radius:14px;background:#4a2a33;color:#ecd2d9;border:3px solid #2a0613;box-shadow:inset 0 -5px 0 #331c22,0 4px 0 #2a0613;transition:transform .08s,box-shadow .08s;cursor:pointer}
 .back:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #331c22,0 1px 0 #2a0613}
 </style>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6e1230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="خمّن">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head>
 <body>
 <main class="wrap">
@@ -96,5 +105,6 @@ const close=()=>ov.classList.remove('on');document.getElementById('cl').onclick=
 document.addEventListener('keydown',e=>{if(!ov.classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(cur+1);else if(e.key==='ArrowRight')show(cur-1);else if(e.key===' '){e.preventDefault();document.getElementById('sa').click()}});
 }
 </script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}))</script>
 </body>
 </html>

@@ -114,6 +114,15 @@ h1 .wave.q{font-size:1.35em;animation:wvq 2.4s ease-in-out infinite;transform-or
 .ansb{position:relative;z-index:2;max-width:360px;width:86%;margin:-30px auto 14px;text-align:center;font:400 clamp(26px,6vw,36px)/1.25 Lalezar,Cairo,sans-serif;padding:6px 14px;border-radius:14px;background:#ffc400;color:#3a2600;border:4px solid #2a0613;box-shadow:inset 0 -5px 0 #c99000,0 5px 0 #2a0613}
 .back{display:block;margin-bottom:10px}
 </style>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#6e1230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="خمّن">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head>
 <body>
 <main class="wrap" id="app"><p class="sub">جاري الاتصال…</p></main>
@@ -241,5 +250,6 @@ if(h)$('ag').onclick=()=>sock.emit('lobby');
 $('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'',location.pathname);home()}}
 }
 </script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
 </body>
 </html>
