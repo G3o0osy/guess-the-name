@@ -116,16 +116,18 @@ h1 .wave.q{font-size:1.35em;animation:wvq 2.4s ease-in-out infinite;transform-or
 </head>
 <body>
 <main class="wrap" id="app"><p class="sub">جاري الاتصال…</p></main>
-<script src="/socket.io/socket.io.js"></script>
-<script src="/online/kh-avatar.js?v=1"></script>
-<script src="/online/kh-shapes.js?v=1"></script>
+<script>window.KH_SERVER=/onrender\.com$|^localhost$|^127\./.test(location.hostname)?'':'https://guess-the-name-mfip.onrender.com';</script>
+<script src="kh-avatar.js?v=1"></script>
+<script src="kh-shapes.js?v=1"></script>
 <script>
-{
+(function boot(){const t=document.createElement('script');t.src=window.KH_SERVER+'/socket.io/socket.io.js';t.onload=main;t.onerror=()=>{document.getElementById('app').innerHTML='<p class="sub">السيرفر يصحى… لحظات</p>';setTimeout(boot,4000)};document.head.appendChild(t)})();
+function main(){
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+const fx=u=>/^(data:|https?:|\/)/.test(u)?u:'../'+u;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const sock=io();
+const sock=io(window.KH_SERVER||undefined);
 let R=null,ME=null,Q=null,REV=null,END=null,tick=null,lastErr='',myGot=false,feed=[];
 const isHost=()=>R&&ME&&R.host===ME.id;
 const plays=()=>R&&ME&&(R.host!==ME.id||R.settings.hostPlays);
@@ -162,7 +164,7 @@ app.innerHTML=`<h1>خمّن الشعار <span class="wave q"><svg class="qsvg" 
 <div class="card"><h3 style="margin-top:0">عندك كود غرفة؟</h3><div class="row"><input type="text" id="cd" class="code" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(urlCode)}" style="flex:1"><button class="btn" id="jn">ادخل</button></div></div>
 <button class="btn ghost wide" id="cr">سوّ غرفة جديدة</button>
 <div class="err" id="er">${esc(lastErr)}</div>
-<p class="note">تبي تلعب بروحك أو على شاشة وحدة؟ <a href="/solo" style="color:var(--acc)">النسخة الفردية</a></p>`;lastErr='';
+<p class="note">تبي تلعب بروحك أو على شاشة وحدة؟ <a href="../" style="color:var(--acc)">النسخة الفردية</a></p>`;lastErr='';
 avEditor();
 const nmv=()=>{const v=$('nm').value.trim();if(!v){$('er').textContent='اكتب اسمك أول';$('nm').focus();return null}store.set('gtn_name',v);return v};
 $('cr').onclick=()=>{const n=nmv();if(n)sock.emit('create',{name:n,av:MYAV})};
@@ -184,7 +186,7 @@ draw();
 $('ave').onclick=()=>{const e=$('aved'),o=e.hidden;e.hidden=!o;$('ave').textContent=o?'تم':'غيّره';$('ave').setAttribute('aria-expanded',String(o))};
 $('avr').onclick=()=>{MYAV=avRandom();saveAv();draw()}}
 
-function lobby(){clearInterval(tick);Q=REV=END=null;const h=isHost(),s=R.settings,link=location.origin+'/?room='+R.code;
+function lobby(){clearInterval(tick);Q=REV=END=null;const h=isHost(),s=R.settings,link=location.origin+location.pathname+'?room='+R.code;
 const pool=R.cats.filter(c=>s.cats.includes(c.c)).reduce((a,c)=>a+c.n,0);
 app.innerHTML=`<p class="sub" style="text-align:center;margin:0">كود الغرفة</p><div class="bigcode">${R.code}</div>
 <div class="row" style="justify-content:center;margin:10px 0 18px"><button class="btn ghost" id="sh">شارك رابط الغرفة</button></div>
@@ -208,7 +210,7 @@ $('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code
 
 function question(){if(!Q)return;clearInterval(tick);const fl=Q.c.includes('أعلام'),canPlay=plays();
 app.innerHTML=`<div class="meta"><span>جولة ${Q.round} من ${Q.total}</span><span id="tl"></span></div><div class="timer"><i id="bar"></i></div>
-<div class="stage"><img src="${esc(Q.src)}" alt="" class="${fl?'flag':''}"></div><span class="tag">${esc(Q.c)}</span><div class="ctl">
+<div class="stage"><img src="${esc(fx(Q.src))}" alt="" class="${fl?'flag':''}"></div><span class="tag">${esc(Q.c)}</span><div class="ctl">
 ${canPlay&&!myGot?`<form id="f" class="row"><input type="text" id="an" placeholder="وش اسمه؟" style="flex:1" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">تحقق</button></form>`:''}
 <div class="msg ${myGot?'ok':''}" id="m">${myGot?'عرفتها، ننتظر الباقين':canPlay?'':'أنت تدير الجولة'}</div>
 <div class="feed" id="feed">${feed.length?feed.map(esc).join('، ')+' عرفها':''}</div>
@@ -220,7 +222,7 @@ updQ();const step=()=>{const left=Math.max(0,Q?Q.ends-Date.now():0),b=$('bar'),t
 function updQ(){const pl=$('pl');if(!pl||!R)return;pl.innerHTML=R.players.filter(p=>p.plays).map(p=>`<li class="${p.got?'got':''} ${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span></span><span>${p.got?'عرفها':'...'}</span></li>`).join('')}
 
 function reveal(){const r=REV,fl=r.c.includes('أعلام'),h=isHost();
-app.innerHTML=`<div class="stage"><img src="${esc(r.src)}" alt="" class="${fl?'flag':''}"></div><div class="ansb">${esc(r.answer)}</div><span class="tag">${esc(r.c)}</span>
+app.innerHTML=`<div class="stage"><img src="${esc(fx(r.src))}" alt="" class="${fl?'flag':''}"></div><div class="ansb">${esc(r.answer)}</div><span class="tag">${esc(r.c)}</span>
 <div class="win">${r.winners.length?r.winners.map((w,i)=>`${avh(w,'sm')}${esc(w.name)} <b style="color:var(--ok)">+${w.pts}</b> <span style="font-size:12px">(${w.sec} ث)</span>`).join(' ، '):'ولا أحد عرفها'}</div>
 <h3>النقاط</h3><ul class="plist">${R.players.filter(p=>p.plays).sort((a,b)=>b.score-a.score).map(p=>`<li class="${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span></span><b>${p.score}</b></li>`).join('')}</ul>
 ${h?`<button class="btn wide" id="nx">${r.last?'النتيجة النهائية':'الصورة اللي بعدها'}</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف</p>`}`;

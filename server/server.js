@@ -23,14 +23,15 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 const app = express();
 app.get('/health', (_, res) => res.send('ok'));
-app.get('/', (_, res) => res.sendFile(path.join(ROOT, 'online', 'index.html')));
+const PAGES = 'https://g3o0osy.github.io/guess-the-name/';
+app.get('/', (req, res) => { const q = req.url.indexOf('?'); res.redirect(302, PAGES + 'online/' + (q >= 0 ? req.url.slice(q) : '')) });
+app.get('/solo', (_, res) => res.redirect(302, PAGES));
+app.get(['/gallery', '/gallery.html'], (_, res) => res.redirect(302, PAGES + 'gallery.html'));
 app.use('/online', express.static(path.join(ROOT, 'online')));
 app.use('/flags', express.static(path.join(ROOT, 'flags'), { maxAge: '7d' }));
-app.get('/solo', (_, res) => res.sendFile(path.join(ROOT, 'index.html')));
-app.get(['/gallery', '/gallery.html'], (_, res) => res.sendFile(path.join(ROOT, 'gallery.html')));
 app.get('/logos.js', (_, res) => res.sendFile(path.join(ROOT, 'logos.js')));
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 1e5 });
+const io = new Server(server, { maxHttpBufferSize: 1e5, cors: { origin: ['https://g3o0osy.github.io', 'http://localhost:3000', 'http://127.0.0.1:3000', ...(process.env.EXTRA_ORIGIN ? [process.env.EXTRA_ORIGIN] : [])] } });
 
 const rooms = new Map();
 const COUNTDOWN = 3, MAX_PLAYERS = 12;
