@@ -675,12 +675,13 @@ function soloEnd(){BK=home;HS('logo');app.innerHTML=`<h1>${S.score} من ${S.q.l
 <div class="row"><button class="btn" id="ag">العب مرة ثانية</button><button class="btn ghost" id="hm">الرئيسية</button></div>`;
 document.getElementById('ag').onclick=soloStart;document.getElementById('hm').onclick=home;if(S.score>=S.q.length/2)confetti(180)}
 
-const BL=typeof BUILT!=='undefined'?BUILT:[];let _l=BL.length;
+const BL=typeof BUILT!=='undefined'?BUILT:[];let _l=BL.length;let _blDone=!_l,_bkDone=false;const go=()=>{if(_blDone&&_bkDone)start()};
 let BK=null;new MutationObserver(()=>{if(BK&&!app.querySelector(':scope>.back')){const b=document.createElement('button');b.className='btn ghost back';b.textContent='رجوع';const t=BK;b.onclick=()=>{stop();t()};app.prepend(b)}}).observe(app,{childList:true});
 function HS(h){try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''))}catch(e){}if(h==='logo'||h==='solo'||h==='host')try{localStorage.setItem('gtn-sel',JSON.stringify([...SEL]))}catch(e){}}
 const start=()=>{LIB=shuffle(LIB);const all=cats();let sv=null;try{sv=JSON.parse(localStorage.getItem('gtn-sel')||'null')}catch(e){}SEL=new Set(Array.isArray(sv)?sv.filter(k=>all.includes(k)):all);if(!SEL.size)SEL=new Set(all);
-const h=location.hash.slice(1);if(h==='logo')home();else if(h==='lib')library();else if(h==='host')hostSetup();else if(h==='solo'&&ready().length>=3)soloStart();else if(h==='solo')home();else hub()};if(!_l)start();
-BL.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,x:o.x,c:o.c||'الماركات والشركات'});if(--_l===0)start()};img.src=o.s});
+const h=location.hash.slice(1);if(h==='logo')home();else if(h==='lib')library();else if(h==='host')hostSetup();else if(h==='solo'&&ready().length>=3)soloStart();else if(h==='solo')home();else hub()};
+BL.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,x:o.x,c:o.c||'الماركات والشركات'});if(--_l===0){_blDone=true;go()}};img.src=o.s});
+fetch('bank/bank.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{a=(Array.isArray(a)?a:[]).filter(o=>(o.g||'logo')==='logo'&&o.s&&o.n&&o.c);let n=a.length;if(!n){_bkDone=true;return go()}a.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,c:o.c});if(--n===0){_bkDone=true;go()}};img.src=o.s})});
 }
 </script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}))</script>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>أداة البنك</title>
+<link rel="icon" href="../favicon.svg">
+<meta name="theme-color" content="#6e1230">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--m:#9b1b3f;--m2:#73112c;--m3:#b42a50;--o:#2a0613;--g:#ffc400;--g2:#d99a00;--soft:#f3d3dc}
+html{color-scheme:dark;background-color:#6e1230}
+html{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M0%208%20L8%200%20L16%208%20L24%200%20L32%208%20L40%200%20L48%208%20L56%200%20L64%208%22%20stroke%3D%22%23ffc40016%22/%3E%3Cpath%20d%3D%22M0%2040%20L8%2048%20L16%2040%20L24%2048%20L32%2040%20L40%2048%20L48%2040%20L56%2048%20L64%2040%22%20stroke%3D%22%23ffc40016%22/%3E%3Cpath%20d%3D%22M32%2018%20L40%2026%20L32%2034%20L24%2026%20Z%22%20stroke%3D%22%23ffffff12%22/%3E%3Cpath%20d%3D%22M0%2018%20L8%2026%20L0%2034%20M64%2018%20L56%2026%20L64%2034%22%20stroke%3D%22%23ffffff12%22/%3E%3Cpath%20d%3D%22M32%2052%20L36%2056%20L32%2060%20L28%2056Z%20M0%2052%20L4%2056%20L0%2060%20M64%2052%20L60%2056%20L64%2060%22%20fill%3D%22%23ffffff12%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 64px,radial-gradient(ellipse at 50% 20%,#6e1230,#4a0b20 60%,#2b0612);background-attachment:fixed;min-height:100vh;color:#fff}
+body{margin:0;color:#fff;font:16px/1.6 Cairo,system-ui,sans-serif;min-height:100dvh;display:flow-root}
+.wrap{max-width:760px;margin:18px auto 30px;background:var(--m);border:4px solid var(--o);border-radius:26px;box-shadow:inset 0 -6px 0 var(--m2),0 10px 0 #2a061355;padding:22px 18px 28px}
+@media (max-width:800px){.wrap{margin:12px 10px 24px}}
+h1,h2{font-family:Lalezar,Cairo,sans-serif;font-weight:400;color:#fff;-webkit-text-stroke:7px var(--o);paint-order:stroke fill;text-shadow:0 5px 0 var(--o);margin:0 0 6px;line-height:1.2}
+h1{text-align:center;font-size:clamp(36px,9vw,50px)}
+h2{font-size:28px;-webkit-text-stroke:5px var(--o);text-shadow:0 3px 0 var(--o);margin-top:26px}
+.sub{color:var(--soft);margin:0 0 16px;text-align:center}
+.btn{font:900 17px Cairo,sans-serif;min-height:50px;padding:0 20px;border-radius:14px;background:var(--g);color:#3a2600;border:3px solid var(--o);box-shadow:inset 0 -5px 0 var(--g2),0 4px 0 var(--o);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.ghost{background:#4a2a33;color:#ecd2d9;box-shadow:inset 0 -5px 0 #331c22,0 4px 0 var(--o)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.w{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 200px}
+label.f{display:block;font-weight:800;margin:14px 0 6px}
+input[type=text],input[type=password],select{width:100%;font:700 16px Cairo,sans-serif;min-height:50px;padding:0 14px;border-radius:14px;background:#fff;color:#2a0613;border:3px solid var(--o)}
+.drop{display:block;text-align:center;border:3px dashed #fff1d6aa;border-radius:18px;padding:22px 12px;margin:14px 0;cursor:pointer;background:#73112c}
+.drop input{display:none}.drop b{font-size:18px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:10px}
+.it{background:var(--m3);border:3px solid var(--o);border-radius:16px;padding:8px;box-shadow:0 3px 0 var(--o);display:flex;flex-direction:column;gap:6px}
+.it img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
+.it input,.it select{min-height:40px;font-size:14px;padding:0 10px;border-radius:10px}
+.it .c{font-size:12px;color:var(--soft)}
+.it button{font:800 13px Cairo,sans-serif;background:#4a2a33;color:#ecd2d9;border:3px solid var(--o);border-radius:10px;min-height:34px;cursor:pointer}
+.it button.sv{background:var(--g);color:#3a2600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chip{font:800 14px Cairo,sans-serif;background:var(--m3);color:#fff;border:3px solid var(--o);border-radius:14px;box-shadow:inset 0 -4px 0 var(--m2),0 3px 0 var(--o);padding:3px 12px;cursor:pointer}
+.chip.on{background:#fff1d6;color:#3a0a18;box-shadow:inset 0 -4px 0 #e3cfa7,0 3px 0 var(--o)}
+.note{background:#2a061355;border-radius:14px;padding:10px 14px;color:var(--soft);font-size:14px;margin-top:14px}
+.note ol{margin:6px 0 0;padding-inline-start:20px}
+.ok{color:#ffd84d;font-weight:900}
+.empty{text-align:center;color:var(--soft);padding:16px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#3a2600;border:3px solid var(--o);border-radius:14px;padding:8px 18px;font-weight:900;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}.toast.bad{background:#fff1d6;color:#7a0d2a}
+.hide{display:none!important}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* معيار الضغط: كل شي ينضغط ينزل لتحت ويصغر ظله مثل زر الرجوع */
+.btn,.chip,.mode,.game,.avopt,.x,.ov button,.jump a,.back,.it{transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ov button{box-shadow:inset 0 -4px 0 #331c22,0 3px 0 #2a0613}.ov button.pr{box-shadow:inset 0 -4px 0 #d99a00,0 3px 0 #2a0613}
+.btn:not([disabled]):active,.back:active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #d99a00,0 1px 0 #2a0613!important}
+.btn.ghost:not([disabled]):active,a.back:active,.ov button:active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #331c22,0 1px 0 #2a0613!important}
+.ov button.pr:active{box-shadow:inset 0 -2px 0 #d99a00,0 1px 0 #2a0613!important}
+.chip:not([disabled]):active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #73112c,0 0 0 #2a0613!important}
+.chip.on:not([disabled]):active,.chip[data-i]:active,.jump a:active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #e3cfa7,0 0 0 #2a0613!important}
+.avopt:active{transform:translateY(3px)!important;box-shadow:0 0 0 #2a0613!important}
+.avopt.on:active{box-shadow:inset 0 -2px 0 #d99a00,0 0 0 #2a0613!important}
+.it:active{transform:translateY(3px)!important;box-shadow:0 0 0 #2a0613!important}
+.x:active{transform:scale(.9)}
+.mode:active,.game:not(.soon):active{transform:translateY(4px)!important}
+#mh:active,#g1:active{box-shadow:inset 0 -3px 0 #c99000,0 1px 0 #2a0613!important}
+#ms:active{box-shadow:inset 0 -3px 0 #e3cfa7,0 1px 0 #2a0613!important}
+#mo:active,.game:not(#g1):not(.soon):active{box-shadow:inset 0 -3px 0 #73112c,0 1px 0 #2a0613!important}
+#ml:active{box-shadow:inset 0 -3px 0 #331c22,0 1px 0 #2a0613!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>أداة البنك</h1>
+<p class="sub">تضيف فيها أسئلة لبنك خمّن، وتطلع لكل اللاعبين.</p>
+
+<section id="login">
+<h2>الدخول</h2>
+<label class="f" for="tk">مفتاح GitHub</label>
+<input type="password" id="tk" autocomplete="off" placeholder="github_pat_...">
+<button class="btn w" id="sv" style="margin-top:12px">دخول</button>
+<div class="note">المفتاح ينحفظ في هذا المتصفح بس، وما يروح لأي مكان غير GitHub. أي أحد يفتح الرابط بدون المفتاح ما يقدر يضيف ولا يحذف شي.</div>
+</section>
+
+<section id="main" class="hide">
+<p class="sub"><span class="ok" id="who">متصل</span> · <button class="chip" id="out">خروج</button></p>
+
+<h2>أضف أسئلة</h2>
+<div class="row">
+<div><label class="f" for="game">اللعبة</label>
+<select id="game"><option value="logo">خمّن الشعار</option><option value="char">خمّن الشخصية</option><option value="player">خمّن اللاعب</option><option value="proverb">خمّن المثل</option></select></div>
+<div><label class="f" for="cat">الفئة</label>
+<select id="cat"></select></div>
+</div>
+<div id="newc" class="hide"><label class="f" for="nc">اسم الفئة الجديدة</label><input type="text" id="nc" maxlength="28" placeholder="مثل: شخصيات كرتون"></div>
+<p class="note" id="gnote" style="display:none">هذي اللعبة للحين ما انطلقت. الأسئلة تنحفظ في البنك وتطلع أول ما نشغّلها.</p>
+<label class="drop"><input type="file" id="fi" accept="image/*" multiple><b>اختر صور</b><br><span style="color:var(--soft);font-size:14px">تقدر تختار أكثر من صورة، وتكتب جواب كل وحدة تحت</span></label>
+<div class="list" id="new"></div>
+<button class="btn w hide" id="up" style="margin-top:14px">أضف للبنك</button>
+
+<h2 id="bt">البنك</h2>
+<div class="chips" id="fl"></div>
+<div class="list" id="bank"></div>
+<button class="btn ghost w" id="rf" style="margin-top:14px">تحديث</button>
+<div class="note">بعد ما تضيف أو تحذف، الموقع يتحدث خلال دقيقة أو دقيقتين. الأونلاين يتحدث بعد ما السيرفر يعيد التشغيل (دقايق).</div>
+</section>
+</div>
+<div class="toast" id="tst"></div>
+<script>
+const REPO='G3o0osy/guess-the-name',BR='main',API=`https://api.github.com/repos/${REPO}/contents/`,RAW=`https://raw.githubusercontent.com/${REPO}/${BR}/`;
+const BASE_CATS=['الأعلام العربية','أعلام العالم','السيارات','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','الأزياء والمجوهرات والتجميل','الدوريات والبطولات','أندية كرة القدم','المنتخبات','المطاعم والمشروبات','الطيران','البنوك والمال','العملات الرقمية','الجهات الحكومية','شركات متنوعة'];
+const GN={logo:'خمّن الشعار',char:'خمّن الشخصية',player:'خمّن اللاعب',proverb:'خمّن المثل'};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TK='',BANK=[],SHA=null,NEW=[],FG='all',BUSY=false;
+try{TK=localStorage.getItem('khb-tk')||''}catch(e){}
+function toast(t,bad){const e=$('#tst');e.textContent=t;e.classList.toggle('bad',!!bad);e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),bad?4000:2000)}
+const H=()=>({Authorization:'Bearer '+TK,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const u8b64=s=>btoa(unescape(encodeURIComponent(s))),b64u8=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+async function gh(path,opt={}){const r=await fetch(API+path+(opt.method?'':`?ref=${BR}&t=${Date.now()}`),{...opt,headers:{...H(),...(opt.headers||{})}});if(r.status===404&&!opt.method)return null;if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,120))}return r.json()}
+async function load(){const d=await gh('bank/bank.json');if(!d){BANK=[];SHA=null}else{BANK=JSON.parse(b64u8(d.content)||'[]');SHA=d.sha}draw()}
+async function saveBank(msg){for(let i=0;i<2;i++){try{const r=await gh('bank/bank.json',{method:'PUT',body:JSON.stringify({message:msg,branch:BR,content:u8b64(JSON.stringify(BANK,null,1)),...(SHA?{sha:SHA}:{})})});SHA=r.content.sha;return}catch(e){if(i)throw e;const d=await gh('bank/bank.json');SHA=d&&d.sha}}}
+function cats(){const g=$('#game').value;const own=BANK.filter(o=>(o.g||'logo')===g).map(o=>o.c);return[...new Set([...(g==='logo'?BASE_CATS:[]),...own])]}
+function fillCats(){const cur=$('#cat').value;$('#cat').innerHTML=cats().map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="__new">+ فئة جديدة</option>';if([...$('#cat').options].some(o=>o.value===cur))$('#cat').value=cur;else if(!cats().length)$('#cat').value='__new';onCat()}
+function onCat(){$('#newc').classList.toggle('hide',$('#cat').value!=='__new');$('#gnote').style.display=$('#game').value==='logo'?'none':'block'}
+$('#game').onchange=fillCats;$('#cat').onchange=onCat;
+async function shrink(f){if(f.type==='image/svg+xml')return f;const img=await createImageBitmap(f);const M=600,k=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>ok(b),'image/webp',.9))}
+const b64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
+$('#fi').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const blob=await shrink(f);NEW.push({blob,url:URL.createObjectURL(blob),ext:f.type==='image/svg+xml'?'svg':'webp',n:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),alt:''})}catch(err){toast('ما قدرت أقرأ '+f.name,1)}}drawNew()};
+function drawNew(){$('#new').innerHTML=NEW.map((o,i)=>`<div class="it"><img src="${o.url}" alt=""><input type="text" data-a="${i}" value="${esc(o.n)}" placeholder="الجواب"><input type="text" data-b="${i}" value="${esc(o.alt)}" placeholder="أسماء ثانية (اختياري)"><button data-x="${i}">شيلها</button></div>`).join('');$('#up').classList.toggle('hide',!NEW.length);
+document.querySelectorAll('[data-a]').forEach(i=>i.oninput=()=>NEW[+i.dataset.a].n=i.value);document.querySelectorAll('[data-b]').forEach(i=>i.oninput=()=>NEW[+i.dataset.b].alt=i.value);document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{NEW.splice(+b.dataset.x,1);drawNew()})}
+const names=(a,b)=>[a,...String(b||'').split(/[،,]/)].map(s=>s.trim()).filter(Boolean).join('، ');
+$('#up').onclick=async()=>{if(BUSY)return;const g=$('#game').value;let c=$('#cat').value==='__new'?$('#nc').value.trim():$('#cat').value;if(!c)return toast('اكتب اسم الفئة',1);if(NEW.some(o=>!o.n.trim()))return toast('فيه صورة بدون جواب',1);
+BUSY=true;const bt=$('#up');bt.disabled=true;let done=0;try{await load();for(const o of NEW){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const p=`bank/img/${id}.${o.ext}`;bt.textContent=`يرفع ${done+1} من ${NEW.length}…`;await gh(p,{method:'PUT',body:JSON.stringify({message:'bank: image',branch:BR,content:await b64(o.blob)})});BANK.push({id,g,c,n:names(o.n,o.alt),s:p,t:Date.now()});done++}
+bt.textContent='يحفظ البنك…';await saveBank(`bank: +${done}`);NEW=[];drawNew();draw();toast(`انضافت ${done} للبنك`)}catch(e){toast('صار خطأ: '+e.message,1);if(done){try{await saveBank(`bank: +${done}`)}catch(_){}}}finally{BUSY=false;bt.disabled=false;bt.textContent='أضف للبنك'}};
+function draw(){$('#bt').textContent=`البنك (${BANK.length})`;const gs=[...new Set(BANK.map(o=>o.g||'logo'))];
+$('#fl').innerHTML=BANK.length?[`<button class="chip ${FG==='all'?'on':''}" data-f="all">الكل</button>`,...gs.flatMap(g=>[...new Set(BANK.filter(o=>(o.g||'logo')===g).map(o=>o.c))].map(c=>{const k=g+'|'+c;return`<button class="chip ${FG===k?'on':''}" data-f="${esc(k)}">${esc(c)} · ${GN[g]} ${BANK.filter(o=>(o.g||'logo')===g&&o.c===c).length}</button>`}))].join(''):'';
+const sh=BANK.filter(o=>FG==='all'||((o.g||'logo')+'|'+o.c)===FG).slice().reverse();
+$('#bank').innerHTML=sh.length?sh.map(o=>`<div class="it"><img src="${RAW+o.s}" alt="" loading="lazy"><input type="text" data-e="${o.id}" value="${esc(o.n)}"><span class="c">${esc(o.c)} · ${GN[o.g||'logo']}</span><button class="sv hide" data-s="${o.id}">احفظ التعديل</button><button data-d="${o.id}">حذف</button></div>`).join(''):'<p class="empty">البنك فاضي للحين.</p>';
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FG=b.dataset.f;draw()});
+document.querySelectorAll('[data-e]').forEach(i=>i.oninput=()=>document.querySelector(`[data-s="${i.dataset.e}"]`).classList.remove('hide'));
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{if(BUSY)return;BUSY=true;const id=b.dataset.s,v=document.querySelector(`[data-e="${id}"]`).value.trim();try{await load();const o=BANK.find(x=>x.id===id);if(o&&v){o.n=v;await saveBank('bank: edit')}draw();toast('انحفظ')}catch(e){toast('صار خطأ: '+e.message,1)}BUSY=false});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(BUSY||!confirm('تحذف السؤال من البنك؟'))return;BUSY=true;const id=b.dataset.d;try{await load();const o=BANK.find(x=>x.id===id);if(o){const f=await gh(o.s);if(f)await gh(o.s,{method:'DELETE',body:JSON.stringify({message:'bank: remove image',branch:BR,sha:f.sha})});BANK=BANK.filter(x=>x.id!==id);await saveBank('bank: -1')}draw();toast('انحذف')}catch(e){toast('صار خطأ: '+e.message,1)}BUSY=false})}
+$('#rf').onclick=()=>load().then(()=>toast('تحدّث')).catch(e=>toast('صار خطأ: '+e.message,1));
+async function enter(){try{const r=await fetch('https://api.github.com/repos/'+REPO,{headers:H()});if(!r.ok)throw 0;const j=await r.json();if(!j.permissions||!j.permissions.push)throw 1;$('#login').classList.add('hide');$('#main').classList.remove('hide');await load();fillCats()}catch(e){TK='';try{localStorage.removeItem('khb-tk')}catch(_){}$('#login').classList.remove('hide');$('#main').classList.add('hide');toast(e===1?'المفتاح ما عنده صلاحية كتابة على اللعبة':'المفتاح غلط أو منتهي',1)}}
+$('#sv').onclick=()=>{TK=$('#tk').value.trim();if(!TK)return;try{localStorage.setItem('khb-tk',TK)}catch(e){}$('#tk').value='';enter()};
+$('#out').onclick=()=>{TK='';try{localStorage.removeItem('khb-tk')}catch(e){}location.reload()};
+if(TK)enter();
+document.addEventListener('touchstart',()=>{},{passive:true});
+</script>
+</body>
+</html>

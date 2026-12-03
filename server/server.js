@@ -9,8 +9,10 @@ const { Server } = require('socket.io');
 const ROOT = path.join(__dirname, '..');
 const raw = fs.readFileSync(path.join(ROOT, 'logos.js'), 'utf8');
 const ITEMS = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)).map((o, i) => ({ id: i, n: o.n, s: o.s, c: o.c, x: o.x }));
+// بنك الأسئلة اللي يضيفها سعد من أداته الخاصة
+try { JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'bank.json'), 'utf8')).filter(o => (o.g || 'logo') === 'logo' && o.s && o.n && o.c).forEach(o => ITEMS.push({ id: ITEMS.length, n: o.n, s: o.s, c: o.c })) } catch (e) { }
 const CAT_ORDER = ['الأعلام العربية', 'أعلام العالم', 'السيارات', 'التطبيقات والإنترنت', 'الترفيه والموسيقى', 'الألعاب', 'التقنية والإلكترونيات', 'الملابس والرياضة', 'الأزياء والمجوهرات والتجميل', 'الدوريات والبطولات', 'أندية كرة القدم', 'المنتخبات', 'المطاعم والمشروبات', 'الطيران', 'البنوك والمال', 'العملات الرقمية', 'الجهات الحكومية', 'شركات متنوعة'];
-const CATS = CAT_ORDER.map(c => ({ c, n: ITEMS.filter(it => it.c === c).length })).filter(x => x.n);
+const CATS = [...CAT_ORDER, ...new Set(ITEMS.map(it => it.c).filter(c => c && !CAT_ORDER.includes(c)))].map(c => ({ c, n: ITEMS.filter(it => it.c === c).length })).filter(x => x.n);
 
 // مطابقة الإجابة (نفس منطق النسخة الفردية)
 const GEN = ['شركه', 'مطعم', 'بنك', 'مصرف', 'تطبيق', 'متجر', 'لعبه', 'برنامج', 'شعار', 'ماركه', 'دوله', 'علم', 'سياره'];
@@ -28,6 +30,7 @@ app.get('/', (req, res) => { const q = req.url.indexOf('?'); res.redirect(302, P
 app.get('/solo', (_, res) => res.redirect(302, PAGES));
 app.get(['/gallery', '/gallery.html'], (_, res) => res.redirect(302, PAGES + 'gallery.html'));
 app.use('/online', express.static(path.join(ROOT, 'online')));
+app.use('/bank', express.static(path.join(ROOT, 'bank'), { maxAge: '1h' }));
 app.use('/flags', express.static(path.join(ROOT, 'flags'), { maxAge: '7d' }));
 app.get('/logos.js', (_, res) => res.sendFile(path.join(ROOT, 'logos.js')));
 const server = http.createServer(app);
