@@ -36,12 +36,15 @@ const rooms = new Map();
 const COUNTDOWN = 3, MAX_PLAYERS = 12;
 const newCode = () => { let c; do c = String(Math.floor(1000 + Math.random() * 9000)); while (rooms.has(c)); return c };
 const clean = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
+// الأفاتار: شكل، لون، لون ثاني، تعبير، إكسسوار (أرقام بس)
+const AV_MAX = { s: 9, c: 10, c2: 10, f: 17, a: 24 }; // يطابق online/kh-shapes.js
+const cleanAv = v => { v = v && typeof v === 'object' ? v : {}; const o = {}; for (const k in AV_MAX) { const n = Math.floor(+v[k]); o[k] = n >= 0 && n < AV_MAX[k] ? n : 0 } return o };
 
 function pub(room) {
   return {
     code: room.code, state: room.state, host: room.host, settings: room.settings, cats: CATS,
     round: room.round, total: room.queue.length,
-    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, score: p.score, on: p.on, got: !!(room.cur && room.cur.got.has(p.id)), plays: p.id !== room.host || room.settings.hostPlays })),
+    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, score: p.score, on: p.on, got: !!(room.cur && room.cur.got.has(p.id)), plays: p.id !== room.host || room.settings.hostPlays })),
   };
 }
 const send = room => io.to(room.code).emit('room', pub(room));
@@ -67,7 +70,7 @@ function reveal(room) {
   clearTimeout(room.timer);
   room.state = 'reveal';
   const it = room.cur.it;
-  const winners = [...room.cur.got.entries()].sort((a, b) => a[1].t - b[1].t).map(([id, g]) => ({ id, name: room.players.get(id)?.name || '', pts: g.pts, sec: +(g.t / 1000).toFixed(1) }));
+  const winners = [...room.cur.got.entries()].sort((a, b) => a[1].t - b[1].t).map(([id, g]) => ({ id, name: room.players.get(id)?.name || '', av: room.players.get(id)?.av, pts: g.pts, sec: +(g.t / 1000).toFixed(1) }));
   send(room);
   io.to(room.code).emit('reveal', { answer: names(it)[0], src: it.s, c: it.c, winners, last: room.round + 1 >= room.queue.length });
 }
@@ -75,7 +78,7 @@ function end(room) {
   clearTimeout(room.timer);
   room.state = 'end'; room.cur = null;
   send(room);
-  io.to(room.code).emit('end', { board: players(room).sort((a, b) => b.score - a.score).map(p => ({ id: p.id, name: p.name, score: p.score })) });
+  io.to(room.code).emit('end', { board: players(room).sort((a, b) => b.score - a.score).map(p => ({ id: p.id, name: p.name, av: p.av, score: p.score })) });
 }
 function leave(room, id) {
   const p = room.players.get(id); if (!p) return;
@@ -92,24 +95,25 @@ io.on('connection', sock => {
   const err = m => sock.emit('err', m);
   const join = (r, p) => { room = r; me = p; p.sock = sock.id; p.on = true; sock.join(r.code); sock.emit('me', { id: p.id, token: p.token, code: r.code }); send(r);
     if (r.state === 'question') sock.emit('question', { round: r.round + 1, total: r.queue.length, src: r.cur.it.s, c: r.cur.it.c, ends: r.cur.ends, T: r.settings.time, got: r.cur.got.has(p.id) }) };
-  const mk = name => ({ id: crypto.randomBytes(4).toString('hex'), token: crypto.randomBytes(12).toString('hex'), name, score: 0, on: true });
+  const mk = (name, av) => ({ id: crypto.randomBytes(4).toString('hex'), token: crypto.randomBytes(12).toString('hex'), name, av: cleanAv(av), score: 0, on: true });
 
-  sock.on('create', ({ name }) => {
+  sock.on('create', ({ name, av }) => {
     name = clean(name, 16); if (!name) return err('اكتب اسمك');
-    const code = newCode(), p = mk(name);
+    const code = newCode(), p = mk(name, av);
     const r = { code, host: p.id, players: new Map([[p.id, p]]), state: 'lobby', round: 0, queue: [], cur: null, timer: null,
       settings: { cats: CATS.map(x => x.c).filter(c => !c.includes('أعلام العالم')), rounds: 10, time: 20, hostPlays: true } };
     rooms.set(code, r); join(r, p);
   });
-  sock.on('join', ({ name, code }) => {
+  sock.on('join', ({ name, code, av }) => {
     name = clean(name, 16); code = clean(code, 4);
     const r = rooms.get(code); if (!r) return err('ما لقينا غرفة بهالكود');
     if (!name) return err('اكتب اسمك');
     if (r.state !== 'lobby' && r.state !== 'end') return err('اللعبة بدأت، انتظر لين تخلص الجولة');
     if (r.players.size >= MAX_PLAYERS) return err('الغرفة مليانة');
     if ([...r.players.values()].some(p => p.name === name)) return err('فيه لاعب بنفس الاسم، غيّر اسمك');
-    const p = mk(name); r.players.set(p.id, p); join(r, p);
+    const p = mk(name, av); r.players.set(p.id, p); join(r, p);
   });
+  sock.on('av', av => { if (!room || !me) return; me.av = cleanAv(av); send(room) });
   sock.on('rejoin', ({ code, token }) => {
     const r = rooms.get(clean(code, 4)); if (!r) return sock.emit('gone');
     const p = [...r.players.values()].find(x => x.token === token); if (!p) return sock.emit('gone');
