@@ -175,8 +175,7 @@ app.innerHTML=`<h1>خمّن الشعار <span class="wave q"><svg class="qsvg" 
 <input type="text" id="nm" placeholder="اسمك" maxlength="16" value="${esc(nm)}" style="margin-top:14px"></div>
 <div class="card"><h3 style="margin-top:0">عندك كود غرفة؟</h3><div class="row"><input type="text" id="cd" class="code" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(urlCode)}" style="flex:1"><button class="btn" id="jn">ادخل</button></div></div>
 <button class="btn ghost wide" id="cr">سوّ غرفة جديدة</button>
-<div class="err" id="er">${esc(lastErr)}</div>
-<p class="note">تبي تلعب بروحك أو على شاشة وحدة؟ <a href="../" style="color:var(--acc)">النسخة الفردية</a></p>`;lastErr='';
+<div class="err" id="er">${esc(lastErr)}</div>`;lastErr='';
 avEditor();
 const nmv=()=>{const v=$('nm').value.trim();if(!v){$('er').textContent='اكتب اسمك أول';$('nm').focus();return null}store.set('gtn_name',v);return v};
 $('cr').onclick=()=>{const n=nmv();if(n)sock.emit('create',{name:n,av:MYAV})};
