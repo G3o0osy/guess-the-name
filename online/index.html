@@ -122,6 +122,23 @@ h3{-webkit-text-stroke:5px var(--o)!important}
 .chip:not(.on){background:#73112c!important;color:#e9b9c6!important;box-shadow:inset 0 -4px 0 #4a0b20,0 3px 0 #2a0613!important}
 .chip:not(.on) .ci{filter:grayscale(.6);opacity:.65}
 .chip .ci{width:1.7em;height:1.7em;vertical-align:middle;display:inline-block;margin-block:-.35em;margin-inline-end:6px}
+/* معيار الضغط: كل شي ينضغط ينزل لتحت ويصغر ظله مثل زر الرجوع */
+.btn,.chip,.mode,.game,.avopt,.x,.ov button,.jump a,.back,.it{transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ov button{box-shadow:inset 0 -4px 0 #331c22,0 3px 0 #2a0613}.ov button.pr{box-shadow:inset 0 -4px 0 #d99a00,0 3px 0 #2a0613}
+.btn:not([disabled]):active,.back:active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #d99a00,0 1px 0 #2a0613!important}
+.btn.ghost:not([disabled]):active,a.back:active,.ov button:active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #331c22,0 1px 0 #2a0613!important}
+.ov button.pr:active{box-shadow:inset 0 -2px 0 #d99a00,0 1px 0 #2a0613!important}
+.chip:not([disabled]):active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #73112c,0 0 0 #2a0613!important}
+.chip.on:not([disabled]):active,.chip[data-i]:active,.jump a:active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #e3cfa7,0 0 0 #2a0613!important}
+.avopt:active{transform:translateY(3px)!important;box-shadow:0 0 0 #2a0613!important}
+.avopt.on:active{box-shadow:inset 0 -2px 0 #d99a00,0 0 0 #2a0613!important}
+.it:active{transform:translateY(3px)!important;box-shadow:0 0 0 #2a0613!important}
+.x:active{transform:scale(.9)}
+.mode:active,.game:not(.soon):active{transform:translateY(4px)!important}
+#mh:active,#g1:active{box-shadow:inset 0 -3px 0 #c99000,0 1px 0 #2a0613!important}
+#ms:active{box-shadow:inset 0 -3px 0 #e3cfa7,0 1px 0 #2a0613!important}
+#mo:active,.game:not(#g1):not(.soon):active{box-shadow:inset 0 -3px 0 #73112c,0 1px 0 #2a0613!important}
+#ml:active{box-shadow:inset 0 -3px 0 #331c22,0 1px 0 #2a0613!important}
 </style>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
@@ -260,5 +277,6 @@ $('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code
 }
 </script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
+<script>document.addEventListener('touchstart',()=>{},{passive:true})</script>
 </body>
 </html>
