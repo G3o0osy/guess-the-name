@@ -503,7 +503,7 @@ h1.brand{font-size:clamp(64px,16vw,104px)!important;margin-top:6px}
 .back{font:800 14px Cairo,sans-serif;background:#4a2a33;color:#ecd2d9;border:3px solid #2a0613;border-radius:12px;padding:4px 14px;box-shadow:0 3px 0 #2a0613;cursor:pointer}
 body{min-height:100vh;min-height:100dvh}
 </style>
-<script>{const q=new URLSearchParams(location.search).get('theme');try{if(q)localStorage.setItem('gtn-theme',q)}catch(e){}let t=q;try{t=t||localStorage.getItem('gtn-theme')}catch(e){}t=t||'maroon';if(t!=='default')document.documentElement.dataset.theme=t}</script>
+<script>try{localStorage.removeItem('gtn-theme')}catch(e){}document.documentElement.dataset.theme='maroon'</script>
 </head>
 <body>
 <canvas id="cf"></canvas><main class="wrap" id="app"><p class="sub">جاري التحميل…</p></main>
