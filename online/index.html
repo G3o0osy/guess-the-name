@@ -113,6 +113,15 @@ h1 .wave.q{font-size:1.35em;animation:wvq 2.4s ease-in-out infinite;transform-or
 .champ{text-align:center;margin:-4px 0 4px}
 .ansb{position:relative;z-index:2;max-width:360px;width:86%;margin:-30px auto 14px;text-align:center;font:400 clamp(26px,6vw,36px)/1.25 Lalezar,Cairo,sans-serif;padding:6px 14px;border-radius:14px;background:#ffc400;color:#3a2600;border:4px solid #2a0613;box-shadow:inset 0 -5px 0 #c99000,0 5px 0 #2a0613}
 .back{display:block;margin-bottom:10px}
+/* color standard */
+h1{-webkit-text-stroke:7px var(--o)!important}
+h2{-webkit-text-stroke:6px var(--o)!important;text-shadow:0 4px 0 var(--o)!important}
+h3{-webkit-text-stroke:5px var(--o)!important}
+.chip.on{background:#fff1d6!important;color:#3a0a18!important;border-color:#2a0613!important;box-shadow:inset 0 -4px 0 #e3cfa7,0 3px 0 #2a0613!important}
+.chip.on small{color:#9b1b3f;opacity:1}
+.chip:not(.on){background:#73112c!important;color:#e9b9c6!important;box-shadow:inset 0 -4px 0 #4a0b20,0 3px 0 #2a0613!important}
+.chip:not(.on) .ci{filter:grayscale(.6);opacity:.65}
+.chip .ci{width:1.7em;height:1.7em;vertical-align:middle;display:inline-block;margin-block:-.35em;margin-inline-end:6px}
 </style>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
@@ -135,6 +144,7 @@ function main(){
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+const CIC={"الأعلام العربية": "ar", "أعلام العالم": "world", "السيارات": "cars", "التطبيقات والإنترنت": "apps", "الترفيه والموسيقى": "ent", "الألعاب": "games", "التقنية والإلكترونيات": "tech", "الملابس والرياضة": "wear", "الأزياء والمجوهرات والتجميل": "fashion", "الدوريات والبطولات": "leagues", "أندية كرة القدم": "clubs", "المنتخبات": "national", "المطاعم والمشروبات": "food", "الطيران": "air", "البنوك والمال": "bank", "العملات الرقمية": "crypto", "الجهات الحكومية": "gov", "شركات متنوعة": "misc"};const cic=k=>CIC[k]?`<img class="ci" src="../icons/cat/${CIC[k]}.webp" alt="">`:'';
 const fx=u=>/^(data:|https?:|\/)/.test(u)?u:'../'+u;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const sock=io(window.KH_SERVER||undefined);
@@ -202,7 +212,7 @@ const pool=R.cats.filter(c=>s.cats.includes(c.c)).reduce((a,c)=>a+c.n,0);
 app.innerHTML=`<p class="sub" style="text-align:center;margin:0">كود الغرفة</p><div class="bigcode">${R.code}</div>
 <div class="row" style="justify-content:center;margin:10px 0 18px"><button class="btn ghost" id="sh">شارك رابط الغرفة</button></div>
 <h3>اللاعبين (${R.players.length})</h3><ul class="plist">${R.players.map(p=>`<li class="${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span>${p.id===R.host?'<span class="badge">المضيف</span>':''}${p.id===ME.id?'<span class="badge">أنت</span>':''}</span>${h&&p.id!==ME.id?`<button class="x" data-k="${p.id}">طلّعه</button>`:''}</li>`).join('')}</ul>
-<h3>الفئات</h3><div class="chips">${R.cats.map(c=>`<button class="chip ${s.cats.includes(c.c)?'on':''}" data-c="${esc(c.c)}" ${h?'':'disabled'}>${esc(c.c)}<small>${c.n}</small></button>`).join('')}</div>
+<h3>الفئات</h3><div class="chips">${R.cats.map(c=>`<button class="chip ${s.cats.includes(c.c)?'on':''}" data-c="${esc(c.c)}" ${h?'':'disabled'}>${cic(c.c)}${esc(c.c)}<small>${c.n}</small></button>`).join('')}</div>
 <h3>عدد الجولات</h3><div class="chips">${[5,10,15,20].map(n=>`<button class="chip ${s.rounds===n?'on':''}" data-r="${n}" ${h?'':'disabled'}>${n}</button>`).join('')}</div>
 <h3>الوقت لكل صورة</h3><div class="chips">${[10,15,20,30].map(n=>`<button class="chip ${s.time===n?'on':''}" data-t="${n}" ${h?'':'disabled'}>${n} ثانية</button>`).join('')}</div>
 <h3>المضيف</h3><div class="chips"><button class="chip ${s.hostPlays?'on':''}" data-hp="1" ${h?'':'disabled'}>يلعب معنا</button><button class="chip ${s.hostPlays?'':'on'}" data-hp="0" ${h?'':'disabled'}>يدير بس</button></div>
