@@ -23,7 +23,9 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 const app = express();
 app.get('/health', (_, res) => res.send('ok'));
-app.get('/', (_, res) => res.sendFile(path.join(ROOT, 'online', 'index.html')));
+// الرابط الأساسي يفتح الصفحة الرئيسية. روابط الغرف القديمة (/?room=1234) تتحول للأونلاين
+app.get('/', (req, res) => req.query.room ? res.redirect('/online/?room=' + encodeURIComponent(String(req.query.room).slice(0, 8))) : res.sendFile(path.join(ROOT, 'index.html')));
+app.get('/online', (req, res, next) => req.path.endsWith('/') ? next() : res.redirect('/online/'));
 app.use('/online', express.static(path.join(ROOT, 'online')));
 app.use('/flags', express.static(path.join(ROOT, 'flags'), { maxAge: '7d' }));
 app.get('/solo', (_, res) => res.sendFile(path.join(ROOT, 'index.html')));

@@ -162,7 +162,7 @@ app.innerHTML=`<h1>خمّن الشعار <span class="wave q"><svg class="qsvg" 
 <div class="card"><h3 style="margin-top:0">عندك كود غرفة؟</h3><div class="row"><input type="text" id="cd" class="code" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(urlCode)}" style="flex:1"><button class="btn" id="jn">ادخل</button></div></div>
 <button class="btn ghost wide" id="cr">سوّ غرفة جديدة</button>
 <div class="err" id="er">${esc(lastErr)}</div>
-<p class="note">تبي تلعب بروحك أو على شاشة وحدة؟ <a href="/solo" style="color:var(--acc)">النسخة الفردية</a></p>`;lastErr='';
+<p class="note">تبي تلعب بروحك أو على شاشة وحدة؟ <a href="/" style="color:var(--acc)">النسخة الفردية</a></p>`;lastErr='';
 avEditor();
 const nmv=()=>{const v=$('nm').value.trim();if(!v){$('er').textContent='اكتب اسمك أول';$('nm').focus();return null}store.set('gtn_name',v);return v};
 $('cr').onclick=()=>{const n=nmv();if(n)sock.emit('create',{name:n,av:MYAV})};
@@ -184,7 +184,7 @@ draw();
 $('ave').onclick=()=>{const e=$('aved'),o=e.hidden;e.hidden=!o;$('ave').textContent=o?'تم':'غيّره';$('ave').setAttribute('aria-expanded',String(o))};
 $('avr').onclick=()=>{MYAV=avRandom();saveAv();draw()}}
 
-function lobby(){clearInterval(tick);Q=REV=END=null;const h=isHost(),s=R.settings,link=location.origin+'/?room='+R.code;
+function lobby(){clearInterval(tick);Q=REV=END=null;const h=isHost(),s=R.settings,link=location.origin+'/online/?room='+R.code;
 const pool=R.cats.filter(c=>s.cats.includes(c.c)).reduce((a,c)=>a+c.n,0);
 app.innerHTML=`<p class="sub" style="text-align:center;margin:0">كود الغرفة</p><div class="bigcode">${R.code}</div>
 <div class="row" style="justify-content:center;margin:10px 0 18px"><button class="btn ghost" id="sh">شارك رابط الغرفة</button></div>
@@ -204,7 +204,7 @@ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>set({time:+b.dataset.t
 app.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>set({hostPlays:b.dataset.hp==='1'}));
 app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>sock.emit('kick',b.dataset.k));
 $('go').onclick=()=>sock.emit('start')}
-$('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'','/');home()}}
+$('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'','/online/');home()}}
 
 function question(){if(!Q)return;clearInterval(tick);const fl=Q.c.includes('أعلام'),canPlay=plays();
 app.innerHTML=`<div class="meta"><span>جولة ${Q.round} من ${Q.total}</span><span id="tl"></span></div><div class="timer"><i id="bar"></i></div>
@@ -233,7 +233,7 @@ app.innerHTML=`${b.length&&top>0&&!tie?`<div class="champ">${avh(b[0],'lg')}</di
 ${h?`<button class="btn wide" id="ag">العب مرة ثانية</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف يبدأ جولة ثانية</p>`}
 <button class="btn ghost wide" id="lv" style="margin-top:10px">اطلع من الغرفة</button>`;
 if(h)$('ag').onclick=()=>sock.emit('lobby');
-$('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'','/');home()}}
+$('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'','/online/');home()}}
 }
 </script>
 </body>
