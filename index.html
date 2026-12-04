@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="app-bridge.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمّن</title>
@@ -685,7 +686,7 @@ drawCv(it);if(cls==='ok'&&S.done&&msg.startsWith('صح'))confetti(90);if(cls==='
 if(S.done){document.getElementById('nx').onclick=()=>{S.i++;S.i<S.q.length?soloRound():soloEnd()};return}
 const an=document.getElementById('an');an.focus();an.oninput=()=>{const m=document.getElementById('m');m.textContent='';m.className='msg'};
 document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(!v){draw('اكتب إجابة أول','bad');return}
-if(match(v,it)){S.score++;S.done=true;draw('صح، '+esc(names(it)[0])+'. +1','ok')}else draw('مو هو، جرّب مرة ثانية','bad')};
+if(match(v,it)){window.khBuzz();S.score++;S.done=true;draw('صح، '+esc(names(it)[0])+'. +1','ok')}else draw('مو هو، جرّب مرة ثانية','bad')};
 document.getElementById('sk').onclick=()=>{S.done=true;draw('الجواب: '+esc(names(it)[0]),'bad')}};draw()}
 function soloEnd(){BK=home;HS('logo');app.innerHTML=`<h1>${S.score} من ${S.q.length}</h1><p class="sub">كل جواب صح بنقطة.</p>
 <div class="row"><button class="btn" id="ag">العب مرة ثانية</button><button class="btn ghost" id="hm">الرئيسية</button></div>`;
@@ -697,10 +698,10 @@ function HS(h){try{history.replaceState(null,'',location.pathname+location.searc
 const start=()=>{LIB=shuffle(LIB);const all=cats();let sv=null;try{sv=JSON.parse(localStorage.getItem('gtn-sel')||'null')}catch(e){}SEL=new Set(Array.isArray(sv)?sv.filter(k=>all.includes(k)):all);if(!SEL.size)SEL=new Set(all);
 const h=location.hash.slice(1);if(h==='char'&&OWNER&&CHAR.length){CHAR=shuffle(CHAR);enterGame('char')}else if(h==='logo')home();else if(h==='lib')library();else if(h==='host')hostSetup();else if(h==='solo')soloSetup();else hub()};
 BL.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,x:o.x,c:o.c||'الماركات والشركات'});if(--_l===0){_blDone=true;go()}};img.src=o.s});
-fetch('bank/bank.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{a=(Array.isArray(a)?a:[]).filter(o=>o.s&&o.n&&o.c&&(['logo','char'].includes(o.g||'logo')));let n=a.length;if(!n){_bkDone=true;return go()}a.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)((o.g||'logo')==='char'?CHAR:LIB).push({url:o.s,img,name:o.n,c:o.c});if(--n===0){_bkDone=true;go()}};img.src=o.s})});
+fetch((window.KH_WEB||'')+'bank/bank.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{a=(Array.isArray(a)?a:[]).filter(o=>o.s&&o.n&&o.c&&(['logo','char'].includes(o.g||'logo')));let n=a.length;if(!n){_bkDone=true;return go()}a.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)((o.g||'logo')==='char'?CHAR:LIB).push({url:(window.KH_WEB||'')+o.s,img,name:o.n,c:o.c});if(--n===0){_bkDone=true;go()}};img.src=(window.KH_WEB||'')+o.s})});
 }
 </script>
-<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}))</script>
+<script>if(!window.KH_APP&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}))</script>
 <script>document.addEventListener('touchstart',()=>{},{passive:true})</script>
 </body>
 </html>

@@ -34,7 +34,7 @@ app.use('/bank', express.static(path.join(ROOT, 'bank'), { maxAge: '1h' }));
 app.use('/flags', express.static(path.join(ROOT, 'flags'), { maxAge: '7d' }));
 app.get('/logos.js', (_, res) => res.sendFile(path.join(ROOT, 'logos.js')));
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 1e5, cors: { origin: ['https://g3o0osy.github.io', 'http://localhost:3000', 'http://127.0.0.1:3000', ...(process.env.EXTRA_ORIGIN ? [process.env.EXTRA_ORIGIN] : [])] } });
+const io = new Server(server, { maxHttpBufferSize: 1e5, cors: { origin: ['https://g3o0osy.github.io', 'https://localhost', 'capacitor://localhost', 'http://localhost:3000', 'http://127.0.0.1:3000', ...(process.env.EXTRA_ORIGIN ? [process.env.EXTRA_ORIGIN] : [])] } });
 
 const rooms = new Map();
 const COUNTDOWN = 3, MAX_PLAYERS = 12;

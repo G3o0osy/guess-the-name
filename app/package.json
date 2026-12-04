@@ -1,0 +1,12 @@
+{
+  "name": "khammin-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "تطبيق خمّن للأندرويد والآيفون",
+  "scripts": {
+    "web": "node copy-web.js",
+    "sync": "node copy-web.js && npx cap sync",
+    "icons": "npx @capacitor/assets generate --iconBackgroundColor #8b1a3c --splashBackgroundColor #6e1230",
+    "open:android": "npx cap open android"
+  }
+}

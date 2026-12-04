@@ -1,0 +1,11 @@
+{
+  "appId": "com.g3o0osy.khammin",
+  "appName": "خمّن",
+  "webDir": "www",
+  "android": { "backgroundColor": "#6e1230" },
+  "ios": { "backgroundColor": "#6e1230", "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#6e1230", "showSpinner": false },
+    "StatusBar": { "backgroundColor": "#6e1230", "style": "DARK", "overlaysWebView": false }
+  }
+}
