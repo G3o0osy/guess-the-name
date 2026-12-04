@@ -192,7 +192,7 @@ let avTab='s';
 sock.on('connect',()=>{const t=store.get('gtn_tok'),c=store.get('gtn_code');if(t&&c)sock.emit('rejoin',{code:c,token:t});else if(!R)home()});
 sock.on('gone',()=>{store.del('gtn_tok');store.del('gtn_code');R=null;home()});
 sock.on('kicked',()=>{store.del('gtn_tok');store.del('gtn_code');R=null;lastErr='المضيف طلّعك من الغرفة';home()});
-sock.on('err',m=>{const e=$('er');if(e){e.textContent=m}else{lastErr=m}});
+sock.on('err',m=>{const e=$('er');if(e){e.textContent=m}else{lastErr=m}const q=$('qk');if(q){q.disabled=false;q.textContent='العب مع ناس'}});
 sock.on('me',m=>{ME=m;store.set('gtn_tok',m.token);store.set('gtn_code',m.code);history.replaceState(null,'','?room='+m.code)});
 sock.on('room',r=>{const prev=R&&R.state;R=r;if(r.state==='lobby')lobby();else if(r.state==='question'&&Q)updQ();else if(r.state==='end'&&END&&prev!=='end')endScreen();else if(!prev&&(r.state==='reveal'||r.state==='countdown'||r.state==='end'))app.innerHTML='<p class="sub" style="text-align:center;margin-top:20vh">رجعت للغرفة، تدخل مع الصورة الجاية</p>'});
 sock.on('countdown',d=>{Q=null;REV=null;END=null;let n=d.n;clearInterval(tick);const draw=()=>app.innerHTML=`<div class="meta" style="max-width:none"><span>جولة ${d.round} من ${d.total}</span></div><div class="count">${n}</div>`;draw();tick=setInterval(()=>{n--;if(n>0)draw();else clearInterval(tick)},1000)});
@@ -209,12 +209,14 @@ app.innerHTML=`<h1>خمّن الشعار <span class="wave q"><svg class="qsvg" 
 <div class="card"><div class="avtop"><div class="avbig" id="avb"></div><div style="flex:1"><h3>أفاتارك</h3><div class="row"><button class="btn ghost" id="ave" aria-expanded="false">غيّره</button><button class="btn ghost" id="avr">عشوائي</button></div></div></div>
 <div id="aved" hidden><div class="avtabs" id="avt"></div><div class="avgrid" id="avg"></div></div>
 <input type="text" id="nm" placeholder="اسمك" maxlength="16" value="${esc(nm)}" style="margin-top:14px"></div>
+<button class="btn wide" id="qk" style="margin-bottom:16px">العب مع ناس</button>
 <div class="card"><h3 style="margin-top:0">عندك كود غرفة؟</h3><div class="row"><input type="text" id="cd" class="code" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(urlCode)}" style="flex:1"><button class="btn" id="jn">ادخل</button></div></div>
-<button class="btn ghost wide" id="cr">سوّ غرفة جديدة</button>
+<button class="btn ghost wide" id="cr">سوّ غرفة لأصدقائك</button>
 <div class="err" id="er">${esc(lastErr)}</div>`;lastErr='';
 avEditor();
 const nmv=()=>{const v=$('nm').value.trim();if(!v){$('er').textContent='اكتب اسمك أول';$('nm').focus();return null}store.set('gtn_name',v);return v};
 $('cr').onclick=()=>{const n=nmv();if(n)sock.emit('create',{name:n,av:MYAV})};
+$('qk').onclick=()=>{const n=nmv();if(n){$('qk').disabled=true;$('qk').textContent='ندوّر لك على لاعبين…';sock.emit('quick',{name:n,av:MYAV})}};
 $('jn').onclick=()=>{const n=nmv();if(!n)return;const c=$('cd').value.trim();if(c.length!==4){$('er').textContent='الكود 4 أرقام';return}sock.emit('join',{name:n,code:c,av:MYAV})};
 $('cd').onkeydown=e=>{if(e.key==='Enter')$('jn').click()};
 if(!urlCode)$('nm').focus()}
@@ -233,7 +235,13 @@ draw();
 $('ave').onclick=()=>{const e=$('aved'),o=e.hidden;e.hidden=!o;$('ave').textContent=o?'تم':'غيّره';$('ave').setAttribute('aria-expanded',String(o))};
 $('avr').onclick=()=>{MYAV=avRandom();saveAv();draw()}}
 
-function lobby(){clearInterval(tick);Q=REV=END=null;const h=isHost(),s=R.settings,link=location.origin+location.pathname+'?room='+R.code;
+function pubLobby(){app.innerHTML=`<h2 style="text-align:center">العب مع ناس</h2><div class="bigcode" id="pc" style="font-size:28px;letter-spacing:0"></div>
+<h3>اللاعبين (${R.players.length})</h3><ul class="plist">${R.players.map(p=>`<li class="${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span>${p.id===ME.id?'<span class="badge">أنت</span>':''}</span></li>`).join('')}</ul>
+<p class="sub" style="text-align:center">اللعبة تبدأ لحالها: 10 صور من كل الفئات، 20 ثانية لكل صورة.</p>
+<button class="btn ghost wide" id="lv" style="margin-top:10px">اطلع</button>`;
+const step=()=>{const e=$('pc');if(!e||!R)return clearInterval(tick);const left=R.autoAt?Math.max(0,Math.ceil((R.autoAt-Date.now())/1000)):0;e.textContent=R.autoAt?`تبدأ بعد ${left} ثانية`:'ننتظر لاعب ثاني يدخل…'};step();tick=setInterval(step,250);
+$('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'',location.pathname);home()}}
+function lobby(){clearInterval(tick);Q=REV=END=null;if(R.pub)return pubLobby();const h=isHost(),s=R.settings,link=location.origin+location.pathname+'?room='+R.code;
 const pool=R.cats.filter(c=>s.cats.includes(c.c)).reduce((a,c)=>a+c.n,0);
 app.innerHTML=`<p class="sub" style="text-align:center;margin:0">كود الغرفة</p><div class="bigcode">${R.code}</div>
 <div class="row" style="justify-content:center;margin:10px 0 18px"><button class="btn ghost" id="sh">شارك رابط الغرفة</button></div>
@@ -241,7 +249,6 @@ app.innerHTML=`<p class="sub" style="text-align:center;margin:0">كود الغر
 <h3>الفئات</h3><div class="chips">${R.cats.map(c=>`<button class="chip ${s.cats.includes(c.c)?'on':''}" data-c="${esc(c.c)}" ${h?'':'disabled'}>${cic(c.c)}${esc(c.c)}<small>${c.n}</small></button>`).join('')}</div>
 <h3>عدد الجولات</h3><div class="chips">${[5,10,15,20].map(n=>`<button class="chip ${s.rounds===n?'on':''}" data-r="${n}" ${h?'':'disabled'}>${n}</button>`).join('')}</div>
 <h3>الوقت لكل صورة</h3><div class="chips">${[10,15,20,30].map(n=>`<button class="chip ${s.time===n?'on':''}" data-t="${n}" ${h?'':'disabled'}>${n} ثانية</button>`).join('')}</div>
-<h3>المضيف</h3><div class="chips"><button class="chip ${s.hostPlays?'on':''}" data-hp="1" ${h?'':'disabled'}>يلعب معنا</button><button class="chip ${s.hostPlays?'':'on'}" data-hp="0" ${h?'':'disabled'}>يدير بس</button></div>
 <div class="err" id="er">${esc(lastErr)}</div>
 ${h?`<button class="btn wide" id="go" ${pool<3?'disabled':''}>ابدأ اللعبة</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف يبدأ اللعبة</p>`}
 <button class="btn ghost wide" id="lv" style="margin-top:10px">اطلع من الغرفة</button>`;lastErr='';
@@ -250,7 +257,6 @@ if(h){const set=o=>sock.emit('settings',o);
 app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,a=new Set(s.cats);a.has(c)?a.delete(c):a.add(c);set({cats:[...a]})});
 app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>set({rounds:+b.dataset.r}));
 app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>set({time:+b.dataset.t}));
-app.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>set({hostPlays:b.dataset.hp==='1'}));
 app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>sock.emit('kick',b.dataset.k));
 $('go').onclick=()=>sock.emit('start')}
 $('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'',location.pathname);home()}}
@@ -262,26 +268,27 @@ ${canPlay&&!myGot?`<form id="f" class="row"><input type="text" id="an" placehold
 <div class="msg ${myGot?'ok':''}" id="m">${myGot?'عرفتها، ننتظر الباقين':canPlay?'':'أنت تدير الجولة'}</div>
 <div class="feed" id="feed">${feed.length?feed.map(esc).join('، ')+' عرفها':''}</div>
 <ul class="plist" id="pl" style="margin-top:12px"></ul>
-${isHost()?`<button class="btn ghost wide" id="sk" style="margin-top:10px">اكشف الجواب الحين</button>`:''}</div>`;
+${isHost()&&!R.pub?`<button class="btn ghost wide" id="sk" style="margin-top:10px">اكشف الجواب الحين</button>`:''}</div>`;
 const an=$('an');if(an){an.focus();$('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(v)sock.emit('answer',v)};an.oninput=()=>{const m=$('m');m.textContent='';m.className='msg'}}
 if($('sk'))$('sk').onclick=()=>sock.emit('skip');
 updQ();const step=()=>{const left=Math.max(0,Q?Q.ends-Date.now():0),b=$('bar'),t=$('tl');if(!Q)return clearInterval(tick);if(b)b.style.width=(left/(Q.T*1000)*100)+'%';if(t)t.textContent=Math.ceil(left/1000)+' ثانية'};step();tick=setInterval(step,200)}
 function updQ(){const pl=$('pl');if(!pl||!R)return;pl.innerHTML=R.players.filter(p=>p.plays).map(p=>`<li class="${p.got?'got':''} ${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span></span><span>${p.got?'عرفها':'...'}</span></li>`).join('')}
 
-function reveal(){const r=REV,fl=r.c.includes('أعلام'),h=isHost();
+function reveal(){const r=REV,fl=r.c.includes('أعلام'),h=isHost()&&!R.pub;
 app.innerHTML=`<div class="stage"><img src="${esc(fx(r.src))}" alt="" class="${fl?'flag':''}"></div><div class="ansb">${esc(r.answer)}</div><span class="tag">${esc(r.c)}</span>
 <div class="win">${r.winners.length?r.winners.map((w,i)=>`${avh(w,'sm')}${esc(w.name)} <b style="color:var(--ok)">+${w.pts}</b> <span style="font-size:12px">(${w.sec} ث)</span>`).join(' ، '):'ولا أحد عرفها'}</div>
 <h3>النقاط</h3><ul class="plist">${R.players.filter(p=>p.plays).sort((a,b)=>b.score-a.score).map(p=>`<li class="${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span></span><b>${p.score}</b></li>`).join('')}</ul>
-${h?`<button class="btn wide" id="nx">${r.last?'النتيجة النهائية':'الصورة اللي بعدها'}</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف</p>`}`;
+${h?`<button class="btn wide" id="nx">${r.last?'النتيجة النهائية':'الصورة اللي بعدها'}</button>`:`<p class="sub" style="text-align:center">${R.pub?(r.last?'النتيجة النهائية بعد شوي':'الصورة اللي بعدها بعد شوي'):'ننتظر المضيف'}</p>`}`;
 if(h)$('nx').onclick=()=>sock.emit('next')}
 
-function endScreen(){const b=END.board,h=isHost();
+function endScreen(){const b=END.board,h=isHost()&&!R.pub,pb=R&&R.pub;
 const top=b.length?b[0].score:0,tie=b.filter(p=>p.score===top).length>1;
 app.innerHTML=`${b.length&&top>0&&!tie?`<div class="champ">${avh(b[0],'lg')}</div>`:''}<h1>${!b.length||top===0?'انتهت اللعبة':tie?'تعادل':esc(b[0].name)+' فاز'}</h1><p class="sub">الترتيب النهائي</p>
 <ul class="plist">${b.map((p,i)=>`<li style="${i===0?'border-color:var(--acc2);font-weight:800':''}"><span class="pn">${i+1}. ${avh(p)}<span>${esc(p.name)}</span></span><b>${p.score}</b></li>`).join('')}</ul>
-${h?`<button class="btn wide" id="ag">العب مرة ثانية</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف يبدأ جولة ثانية</p>`}
+${h?`<button class="btn wide" id="ag">العب مرة ثانية</button>`:pb?`<button class="btn wide" id="qa">العب مرة ثانية مع ناس</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف يبدأ جولة ثانية</p>`}
 <button class="btn ghost wide" id="lv" style="margin-top:10px">اطلع من الغرفة</button>`;
 if(h)$('ag').onclick=()=>sock.emit('lobby');
+if($('qa'))$('qa').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;END=null;$('qa').disabled=true;$('qa').textContent='ندوّر لك على لاعبين…';sock.emit('quick',{name:store.get('gtn_name')||'لاعب',av:MYAV})};
 $('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'',location.pathname);home()}}
 }
 </script>

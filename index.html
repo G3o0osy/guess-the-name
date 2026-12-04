@@ -659,12 +659,12 @@ document.getElementById('go').onclick=()=>{if(S.players.length<2){er.textContent
 function hostRound(){BK=home;HS('host');stop();const it=S.q[S.i],T=30;S.rev=false;S.hit=new Set();let left=T;
 const draw=()=>{app.innerHTML=`<div class="meta"><span>جولة ${S.i+1} من ${S.q.length}</span><span id="tl">${S.rev?'':left+' ثانية'}</span></div>
 ${S.rev?'':`<div class="timer"><i id="bar" style="width:${left/T*100}%"></i></div>`}${stage(it,S.rev)}<div class="ctl">
-${S.rev?`<p class="sub" style="margin:0">مين جاوب صح؟ كل واحد ياخذ نقطة</p>
+${S.rev?`<p class="sub" style="margin:0">مين جاوب صح؟ النقطة لواحد بس</p>
 <div class="chips">${S.players.map((p,i)=>`<button class="chip ${S.hit.has(i)?'on':''}" data-p="${i}">${esc(p.n)}</button>`).join('')}</div>
 <button class="btn ghost" id="nx">${S.i+1<S.q.length?'اللي بعده':'النتيجة النهائية'}</button>`
 :`<div class="row"><button class="btn" id="rv">اكشف الجواب</button></div>`}</div>`;
 drawCv(it);
-if(S.rev){app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;S.hit.has(i)?S.hit.delete(i):S.hit.add(i);b.classList.toggle('on')});
+if(S.rev){app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;const was=S.hit.has(i);S.hit.clear();if(!was)S.hit.add(i);app.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',S.hit.has(+x.dataset.p)))});
 document.getElementById('nx').onclick=()=>{S.hit.forEach(i=>S.players[i].s+=1);S.i++;S.i<S.q.length?hostRound():final()}}
 else document.getElementById('rv').onclick=()=>{stop();S.rev=true;draw();confetti(60)}};
 draw();tick=setInterval(()=>{left--;const b=document.getElementById('bar'),t=document.getElementById('tl');if(b)b.style.width=left/T*100+'%';if(t)t.textContent=left+' ثانية';
