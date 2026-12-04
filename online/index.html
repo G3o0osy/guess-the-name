@@ -216,9 +216,9 @@ app.innerHTML=`<h1>خمّن الشعار <span class="wave q"><svg class="qsvg" 
 <div class="err" id="er">${esc(lastErr)}</div>`;lastErr='';
 avEditor();
 const nmv=()=>{const v=$('nm').value.trim();if(!v){$('er').textContent='اكتب اسمك أول';$('nm').focus();return null}store.set('gtn_name',v);return v};
-$('cr').onclick=()=>{const n=nmv();if(n)sock.emit('create',{name:n,av:MYAV})};
-$('qk').onclick=()=>{const n=nmv();if(n){$('qk').disabled=true;$('qk').textContent='ندوّر لك على لاعبين…';sock.emit('quick',{name:n,av:MYAV})}};
-$('jn').onclick=()=>{const n=nmv();if(!n)return;const c=$('cd').value.trim();if(c.length!==4){$('er').textContent='الكود 4 أرقام';return}sock.emit('join',{name:n,code:c,av:MYAV})};
+$('cr').onclick=()=>{const n=nmv();if(n)sock.emit('create',{name:n,av:MYAV,app:!!window.KH_APP})};
+$('qk').onclick=()=>{const n=nmv();if(n){$('qk').disabled=true;$('qk').textContent='ندوّر لك على لاعبين…';sock.emit('quick',{name:n,av:MYAV,app:!!window.KH_APP})}};
+$('jn').onclick=()=>{const n=nmv();if(!n)return;const c=$('cd').value.trim();if(c.length!==4){$('er').textContent='الكود 4 أرقام';return}sock.emit('join',{name:n,code:c,av:MYAV,app:!!window.KH_APP})};
 $('cd').onkeydown=e=>{if(e.key==='Enter')$('jn').click()};
 if(!urlCode)$('nm').focus()}
 
@@ -289,7 +289,7 @@ app.innerHTML=`${b.length&&top>0&&!tie?`<div class="champ">${avh(b[0],'lg')}</di
 ${h?`<button class="btn wide" id="ag">العب مرة ثانية</button>`:pb?`<button class="btn wide" id="qa">العب مرة ثانية مع ناس</button>`:`<p class="sub" style="text-align:center">ننتظر المضيف يبدأ جولة ثانية</p>`}
 <button class="btn ghost wide" id="lv" style="margin-top:10px">اطلع من الغرفة</button>`;
 if(h)$('ag').onclick=()=>sock.emit('lobby');
-if($('qa'))$('qa').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;END=null;$('qa').disabled=true;$('qa').textContent='ندوّر لك على لاعبين…';sock.emit('quick',{name:store.get('gtn_name')||'لاعب',av:MYAV})};
+if($('qa'))$('qa').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;END=null;$('qa').disabled=true;$('qa').textContent='ندوّر لك على لاعبين…';sock.emit('quick',{name:store.get('gtn_name')||'لاعب',av:MYAV,app:!!window.KH_APP})};
 $('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'',location.pathname);home()}}
 }
 </script>

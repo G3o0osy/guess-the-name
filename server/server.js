@@ -38,6 +38,10 @@ const io = new Server(server, { maxHttpBufferSize: 1e5, cors: { origin: ['https:
 
 const rooms = new Map();
 const COUNTDOWN = 3, MAX_PLAYERS = 12;
+// فئات مخفية مؤقتًا في تطبيق الجوال لين ينقبل في المتجر (بعدها ترجع كلها): الغرفة اللي فيها لاعب من التطبيق تصير "آمنة"
+const APP_BLOCK = new Set(['أندية كرة القدم', 'المنتخبات', 'الدوريات والبطولات', 'الجهات الحكومية', 'الألعاب', 'الترفيه والموسيقى']);
+const safeCats = cats => cats.filter(c => !APP_BLOCK.has(c));
+const makeSafe = r => { if (r.safe) return; r.safe = true; r.settings.cats = safeCats(r.settings.cats); if (!r.settings.cats.length) r.settings.cats = safeCats(CATS.map(x => x.c)) };
 const newCode = () => { let c; do c = String(Math.floor(1000 + Math.random() * 9000)); while (rooms.has(c)); return c };
 const clean = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
 // الأفاتار: شكل، لون، لون ثاني، تعبير، إكسسوار (أرقام بس)
@@ -46,7 +50,7 @@ const cleanAv = v => { v = v && typeof v === 'object' ? v : {}; const o = {}; fo
 
 function pub(room) {
   return {
-    code: room.code, state: room.state, host: room.host, settings: room.settings, cats: CATS, pub: !!room.pub, autoAt: room.autoAt || 0,
+    code: room.code, state: room.state, host: room.host, settings: room.settings, cats: room.safe ? CATS.filter(x => !APP_BLOCK.has(x.c)) : CATS, pub: !!room.pub, autoAt: room.autoAt || 0,
     round: room.round, total: room.queue.length,
     players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, score: p.score, on: p.on, got: !!(room.cur && room.cur.got.has(p.id)), plays: p.id !== room.host || room.settings.hostPlays })),
   };
@@ -123,28 +127,29 @@ io.on('connection', sock => {
     if (r.state === 'question') sock.emit('question', { round: r.round + 1, total: r.queue.length, src: r.cur.it.s, c: r.cur.it.c, ends: r.cur.ends, T: r.settings.time, got: r.cur.got.has(p.id) }) };
   const mk = (name, av) => ({ id: crypto.randomBytes(4).toString('hex'), token: crypto.randomBytes(12).toString('hex'), name, av: cleanAv(av), score: 0, on: true });
 
-  sock.on('create', ({ name, av }) => {
+  sock.on('create', ({ name, av, app }) => {
     name = clean(name, 16); if (!name) return err('اكتب اسمك');
     const code = newCode(), p = mk(name, av);
     const r = { code, host: p.id, players: new Map([[p.id, p]]), state: 'lobby', round: 0, queue: [], cur: null, timer: null,
       settings: { cats: CATS.map(x => x.c).filter(c => !c.includes('أعلام العالم')), rounds: 10, time: 20, hostPlays: true } };
-    rooms.set(code, r); join(r, p);
+    rooms.set(code, r); if (app) makeSafe(r); join(r, p);
   });
-  sock.on('quick', ({ name, av }) => {
+  sock.on('quick', ({ name, av, app }) => {
     name = clean(name, 16); if (!name) return err('اكتب اسمك');
-    let r = [...rooms.values()].find(x => x.pub && x.state === 'lobby' && x.players.size < MAX_PLAYERS && (!x.autoAt || x.autoAt - Date.now() > 3000));
+    let r = [...rooms.values()].find(x => x.pub && (!app || x.safe) && x.state === 'lobby' && x.players.size < MAX_PLAYERS && (!x.autoAt || x.autoAt - Date.now() > 3000));
     if (!r) { const code = newCode(); r = { code, pub: true, host: null, players: new Map(), state: 'lobby', round: 0, queue: [], cur: null, timer: null,
-      settings: { cats: CATS.map(x => x.c).filter(c => !c.includes('أعلام العالم')), rounds: 10, time: 20, hostPlays: true } }; rooms.set(code, r) }
+      settings: { cats: CATS.map(x => x.c).filter(c => !c.includes('أعلام العالم')), rounds: 10, time: 20, hostPlays: true } }; rooms.set(code, r); if (app) makeSafe(r) }
     let nm = name, i = 2; while ([...r.players.values()].some(p => p.name === nm)) nm = clean(name, 13) + ' ' + i++;
     const p = mk(nm, av); r.players.set(p.id, p); if (!r.host) r.host = p.id; join(r, p); pubCheck(r);
   });
-  sock.on('join', ({ name, code, av }) => {
+  sock.on('join', ({ name, code, av, app }) => {
     name = clean(name, 16); code = clean(code, 4);
     const r = rooms.get(code); if (!r || r.pub) return err('ما لقينا غرفة بهالكود');
     if (!name) return err('اكتب اسمك');
     if (r.state !== 'lobby' && r.state !== 'end') return err('اللعبة بدأت، انتظر لين تخلص الجولة');
     if (r.players.size >= MAX_PLAYERS) return err('الغرفة مليانة');
     if ([...r.players.values()].some(p => p.name === name)) return err('فيه لاعب بنفس الاسم، غيّر اسمك');
+    if (app) makeSafe(r);
     const p = mk(name, av); r.players.set(p.id, p); join(r, p);
   });
   sock.on('av', av => { if (!room || !me) return; me.av = cleanAv(av); send(room) });
@@ -156,7 +161,7 @@ io.on('connection', sock => {
   sock.on('settings', s => {
     if (!room || room.pub || room.host !== me.id || room.state !== 'lobby' && room.state !== 'end') return;
     const st = room.settings;
-    if (Array.isArray(s.cats)) st.cats = s.cats.filter(c => CATS.some(x => x.c === c));
+    if (Array.isArray(s.cats)) st.cats = s.cats.filter(c => CATS.some(x => x.c === c) && !(room.safe && APP_BLOCK.has(c)));
     if ([5, 10, 15, 20].includes(s.rounds)) st.rounds = s.rounds;
     if ([10, 15, 20, 30].includes(s.time)) st.time = s.time;
         send(room);
