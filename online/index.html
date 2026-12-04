@@ -272,7 +272,7 @@ ${canPlay&&!myGot?`<form id="f" class="row"><input type="text" id="an" placehold
 ${isHost()&&!R.pub?`<button class="btn ghost wide" id="sk" style="margin-top:10px">اكشف الجواب الحين</button>`:''}</div>`;
 const an=$('an');if(an){an.focus();$('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(v)sock.emit('answer',v)};an.oninput=()=>{const m=$('m');m.textContent='';m.className='msg'}}
 if($('sk'))$('sk').onclick=()=>sock.emit('skip');
-updQ();const step=()=>{const left=Math.max(0,Q?Q.ends-Date.now():0),b=$('bar'),t=$('tl');if(!Q)return clearInterval(tick);if(b)b.style.width=(left/(Q.T*1000)*100)+'%';if(t)t.textContent=Math.ceil(left/1000)+' ثانية'};step();tick=setInterval(step,200)}
+updQ();const step=()=>{const left=Math.max(0,Q?Q.ends-Date.now():0),b=$('bar'),t=$('tl');if(!Q)return clearInterval(tick);if(b)b.style.width=(left/(Q.T*1000)*100)+'%';if(t)t.textContent=Math.ceil(left/1000)+' ثانية';};step();tick=setInterval(step,200)}
 function updQ(){const pl=$('pl');if(!pl||!R)return;pl.innerHTML=R.players.filter(p=>p.plays).map(p=>`<li class="${p.got?'got':''} ${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span></span><span>${p.got?'عرفها':'...'}</span></li>`).join('')}
 
 function reveal(){const r=REV,fl=r.c.includes('أعلام'),h=isHost()&&!R.pub;

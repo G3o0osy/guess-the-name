@@ -1,5 +1,8 @@
 /* جسر التطبيق: يشتغل داخل تطبيق الجوال بس (Capacitor)، وفي الموقع ما يسوي شي */
 (function(){
+  // إعدادات اللاعب (الاهتزاز) محفوظة في جهازه
+  window.khSettings=function(){try{return Object.assign({vib:true},JSON.parse(localStorage.getItem('kh-set')||'{}'))}catch(e){return{vib:true}}};
+  window.khSetSetting=function(k,v){var s=window.khSettings();s[k]=v;try{localStorage.setItem('kh-set',JSON.stringify(s))}catch(e){}};
   var C=window.Capacitor;
   var APP=!!(C&&C.isNativePlatform&&C.isNativePlatform());
   window.KH_APP=APP;
@@ -18,7 +21,7 @@
   try{if(P.StatusBar){P.StatusBar.setBackgroundColor({color:'#6e1230'});P.StatusBar.setStyle({style:'DARK'})}}catch(e){}
   addEventListener('load',function(){try{P.SplashScreen&&P.SplashScreen.hide()}catch(e){}});
   // اهتزاز خفيف لما الجواب صح
-  window.khBuzz=function(){try{if(P.Haptics)P.Haptics.impact({style:'MEDIUM'});else if(navigator.vibrate)navigator.vibrate(30)}catch(e){}};
+  window.khBuzz=function(){try{if(window.khSettings&&!window.khSettings().vib)return;if(P.Haptics)P.Haptics.impact({style:'MEDIUM'});else if(navigator.vibrate)navigator.vibrate(30)}catch(e){}};
   // زر الرجوع في الجوال: يضغط زر الرجوع اللي في الصفحة، وإذا ما فيه يرجع للرئيسية أو يقفل التطبيق
   if(P.App)P.App.addListener('backButton',function(){
     var b=document.querySelector('button.back, a.back, #bk, #bh');
