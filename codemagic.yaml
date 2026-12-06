@@ -1,0 +1,66 @@
+# بناء نسخة الآيفون من خمّن على Codemagic (ماك أونلاين) ورفعها لـ TestFlight
+workflows:
+  ios-testflight:
+    name: خمّن - iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: khammin-asc        # اسم مفتاح App Store Connect اللي نضيفه في Codemagic
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.g3o0osy.khammin
+      vars:
+        BUNDLE_ID: com.g3o0osy.khammin
+    triggering:
+      events: []                            # ما يبني تلقائيًا، نشغّله يدوي بس
+    scripts:
+      - name: تثبيت Capacitor
+        working_directory: app
+        script: npm install --no-fund --no-audit
+      - name: نسخ ملفات اللعبة (مع إخفاء الفئات)
+        working_directory: app
+        script: node copy-web.js
+      - name: إضافة مشروع الآيفون
+        working_directory: app
+        script: |
+          [ -d ios ] || npx cap add ios
+      - name: الأيقونات وشاشة الافتتاح
+        working_directory: app
+        script: npx @capacitor/assets generate --ios --iconBackgroundColor "#8b1a3c" --splashBackgroundColor "#6e1230" --splashBackgroundColorDark "#6e1230"
+      - name: مزامنة
+        working_directory: app
+        script: npx cap sync ios
+      - name: إعدادات Info.plist
+        working_directory: app
+        script: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName خمّن" $PL
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" $PL
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $PL
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string ar" $PL || /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion ar" $PL
+      - name: التوقيع
+        script: xcode-project use-profiles
+      - name: رقم البناء
+        working_directory: app/ios/App
+        script: |
+          agvtool new-version -all $BUILD_NUMBER
+          agvtool new-marketing-version 1.0
+      - name: بناء ملف IPA
+        working_directory: app/ios/App
+        script: |
+          if [ -d App.xcworkspace ]; then
+            xcode-project build-ipa --workspace App.xcworkspace --scheme App
+          else
+            xcode-project build-ipa --project App.xcodeproj --scheme App
+          fi
+    artifacts:
+      - app/ios/App/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
