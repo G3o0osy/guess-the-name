@@ -8,9 +8,9 @@ const { Server } = require('socket.io');
 
 const ROOT = path.join(__dirname, '..');
 const raw = fs.readFileSync(path.join(ROOT, 'logos.js'), 'utf8');
-const ITEMS = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)).map((o, i) => ({ id: i, n: o.n, s: o.s, c: o.c, x: o.x }));
+const ITEMS = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)).map((o, i) => ({ id: i, n: o.n, s: o.s, c: o.c, x: o.x, f: o.f }));
 // بنك الأسئلة اللي يضيفها سعد من أداته الخاصة
-try { JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'bank.json'), 'utf8')).filter(o => (o.g || 'logo') === 'logo' && o.s && o.n && o.c).forEach(o => ITEMS.push({ id: ITEMS.length, n: o.n, s: o.s, c: o.c })) } catch (e) { }
+try { JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'bank.json'), 'utf8')).filter(o => (o.g || 'logo') === 'logo' && o.s && o.n && o.c).forEach(o => ITEMS.push({ id: ITEMS.length, n: o.n, s: o.s, c: o.c, f: o.f })) } catch (e) { }
 const CAT_ORDER = ['الأعلام العربية', 'أعلام العالم', 'السيارات', 'التطبيقات والإنترنت', 'الترفيه والموسيقى', 'الألعاب', 'التقنية والإلكترونيات', 'الملابس والرياضة', 'الأزياء والمجوهرات والتجميل', 'الدوريات والبطولات', 'أندية كرة القدم', 'المنتخبات', 'المطاعم والمشروبات', 'الطيران', 'البنوك والمال', 'العملات الرقمية', 'الجهات الحكومية', 'شركات متنوعة'];
 const CATS = [...CAT_ORDER, ...new Set(ITEMS.map(it => it.c).filter(c => c && !CAT_ORDER.includes(c)))].map(c => ({ c, n: ITEMS.filter(it => it.c === c).length })).filter(x => x.n);
 
@@ -80,7 +80,7 @@ function reveal(room) {
   const it = room.cur.it;
   const winners = [...room.cur.got.entries()].sort((a, b) => a[1].t - b[1].t).map(([id, g]) => ({ id, name: room.players.get(id)?.name || '', av: room.players.get(id)?.av, pts: g.pts, sec: +(g.t / 1000).toFixed(1) }));
   send(room);
-  io.to(room.code).emit('reveal', { answer: names(it)[0], src: it.s, c: it.c, winners, last: room.round + 1 >= room.queue.length, auto: room.pub ? PUB_NEXT : 0 });
+  io.to(room.code).emit('reveal', { answer: names(it)[0], src: it.f || it.s, c: it.c, winners, last: room.round + 1 >= room.queue.length, auto: room.pub ? PUB_NEXT : 0 });
   if (room.pub) room.timer = setTimeout(() => { if (room.state === 'reveal') { room.round++; startRound(room) } }, PUB_NEXT * 1000);
 }
 function end(room) {
