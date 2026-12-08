@@ -171,7 +171,7 @@ function main(){
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const CIC={"الأعلام العربية": "ar", "أعلام العالم": "world", "السيارات": "cars", "التطبيقات والإنترنت": "apps", "الترفيه والموسيقى": "ent", "الألعاب": "games", "التقنية والإلكترونيات": "tech", "الملابس والرياضة": "wear", "الأزياء والمجوهرات والتجميل": "fashion", "الدوريات والبطولات": "leagues", "أندية كرة القدم": "clubs", "المنتخبات": "national", "المطاعم والمشروبات": "food", "الطيران": "air", "البنوك والمال": "bank", "العملات الرقمية": "crypto", "الجهات الحكومية": "gov", "شركات متنوعة": "misc"};const cic=k=>`<img class="ci" src="../icons/cat/${CIC[k]||'misc'}.webp" alt="">`;
+const CIC={"الأعلام العربية": "ar", "أعلام العالم": "world", "السيارات": "cars", "التطبيقات والإنترنت": "apps", "الترفيه والموسيقى": "ent", "الألعاب": "games", "التقنية والإلكترونيات": "tech", "الملابس والرياضة": "wear", "الأزياء والمجوهرات والتجميل": "fashion", "الدوريات والبطولات": "leagues", "أندية كرة القدم": "clubs", "المنتخبات": "national", "المطاعم والمشروبات": "food", "الطيران": "air", "البنوك والمال": "bank", "العملات الرقمية": "crypto", "الجهات الحكومية": "gov", "شركات متنوعة": "misc", "فواكه وخضار": "fv"};const cic=k=>`<img class="ci" src="../icons/cat/${CIC[k]||'misc'}.webp" alt="">`;
 const fx=u=>/^(data:|https?:|\/)/.test(u)?u:(window.KH_APP&&/^bank\//.test(u)?window.KH_WEB+u:'../'+u);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const sock=io(window.KH_SERVER||undefined);
