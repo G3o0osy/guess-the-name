@@ -1,6 +1,6 @@
 // خمّن: يخلي اللعبة تشتغل كتطبيق وتفتح حتى بدون نت (يجيب الجديد أول، وإذا ما فيه نت ياخذ المحفوظ)
 const C = 'khammin-v1';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'logos.js?v=97', 'favicon.svg', 'manifest.webmanifest']).catch(() => {}))) });
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'logos.js?v=98', 'favicon.svg', 'manifest.webmanifest']).catch(() => {}))) });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const r = e.request;
