@@ -7,12 +7,12 @@ const express = require('express');
 const { Server } = require('socket.io');
 
 const ROOT = path.join(__dirname, '..');
-const HIDE = ['الأنمي']; // فئات مخفية لين تكتمل
+const HIDE = ['الأنمي','أجهزة الألعاب']; // فئات مخفية لين تكتمل
 const raw = fs.readFileSync(path.join(ROOT, 'logos.js'), 'utf8');
 const ITEMS = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)).map((o, i) => ({ id: i, n: o.n, s: o.s, c: o.c, x: o.x, f: o.f })).filter(it => !HIDE.includes(it.c));
 // بنك الأسئلة اللي يضيفها سعد من أداته الخاصة
 try { JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'bank.json'), 'utf8')).filter(o => (o.g || 'logo') === 'logo' && o.s && o.n && o.c).forEach(o => ITEMS.push({ id: ITEMS.length, n: o.n, s: o.s, c: o.c, f: o.f })) } catch (e) { }
-const CAT_ORDER = ['الأعلام العربية', 'أعلام العالم', 'السيارات', 'التطبيقات والإنترنت', 'الترفيه والموسيقى', 'الألعاب', 'التقنية والإلكترونيات', 'الملابس والرياضة', 'الأزياء والمجوهرات والتجميل', 'الدوريات والبطولات', 'أندية كرة القدم', 'المنتخبات', 'المطاعم والمشروبات', 'الطيران', 'البنوك والمال', 'العملات الرقمية', 'الجهات الحكومية', 'شركات متنوعة', 'الأنمي','الرياضات الإلكترونية'];
+const CAT_ORDER = ['الأعلام العربية', 'أعلام العالم', 'السيارات', 'التطبيقات والإنترنت', 'الترفيه والموسيقى', 'الألعاب', 'التقنية والإلكترونيات', 'الملابس والرياضة', 'الأزياء والمجوهرات والتجميل', 'الدوريات والبطولات', 'أندية كرة القدم', 'المنتخبات', 'المطاعم والمشروبات', 'الطيران', 'البنوك والمال', 'العملات الرقمية', 'الجهات الحكومية', 'شركات متنوعة', 'الأنمي','الرياضات الإلكترونية','أجهزة الألعاب'];
 const CATS = [...CAT_ORDER, ...new Set(ITEMS.map(it => it.c).filter(c => c && !CAT_ORDER.includes(c)))].map(c => ({ c, n: ITEMS.filter(it => it.c === c).length })).filter(x => x.n);
 
 // مطابقة الإجابة (نفس منطق النسخة الفردية)
