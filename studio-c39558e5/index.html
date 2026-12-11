@@ -111,7 +111,7 @@ input[type=text],input[type=password],select{width:100%;font:700 16px Cairo,sans
 <div class="cov" id="cov"><p>اسحب على الكتابة عشان تغطيها. الشعار يطلع كامل مع الإجابة، بنفس الحجم والمكان.</p><canvas id="cc"></canvas><div class="row"><button class="btn" id="cok">تم</button><button class="btn ghost" id="cun">تراجع</button><button class="btn ghost" id="cno">إلغاء</button></div></div>
 <script>
 const REPO='G3o0osy/guess-the-name',BR='main',API=`https://api.github.com/repos/${REPO}/contents/`,RAW=`https://raw.githubusercontent.com/${REPO}/${BR}/`;
-const BASE_CATS=['الأعلام العربية','أعلام العالم','السيارات','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','الأزياء والمجوهرات والتجميل','الدوريات والبطولات','أندية كرة القدم','المنتخبات','المطاعم والمشروبات','الطيران','البنوك والمال','العملات الرقمية','الجهات الحكومية','شركات متنوعة','الأنمي'];
+const BASE_CATS=['الأعلام العربية','أعلام العالم','السيارات','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','الأزياء والمجوهرات والتجميل','الدوريات والبطولات','أندية كرة القدم','المنتخبات','المطاعم والمشروبات','الطيران','البنوك والمال','العملات الرقمية','الجهات الحكومية','شركات متنوعة','الأنمي','الرياضات الإلكترونية'];
 const GN={logo:'خمّن الشعار',char:'خمّن الشخصية',player:'خمّن اللاعب',proverb:'خمّن المثل'};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TK='',BANK=[],SHA=null,NEW=[],FG='all',BUSY=false;
