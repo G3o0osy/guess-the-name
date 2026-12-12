@@ -33,7 +33,9 @@ h2 small{color:var(--soft);font-weight:400;font-size:15px}
 .ov.on{display:flex}
 .ov .stage{width:min(440px,92vw);display:flex;flex-direction:column;border-radius:28px;background:#fff;border:6px solid #ffd23f;overflow:hidden;position:relative}
 .ov canvas{width:100%;aspect-ratio:1;height:auto;display:block}
-.ov .ans{position:static;background:#16182be6;color:#fff;font-weight:800;font-size:clamp(22px,5vw,32px);text-align:center;padding:8px}
+.ov .ans[hidden]{display:block;visibility:hidden}
+#sa{min-width:130px}
+.ov .ans{position:static;white-space:nowrap;overflow:hidden;background:#16182be6;color:#fff;font-weight:800;font-size:clamp(22px,5vw,32px);text-align:center;padding:8px}
 .ov .tag{margin-top:10px;color:#ffd23f;font-weight:700}
 .ov .meta{color:#c9cbe6;font-size:13px;margin-top:2px}
 .ov .ctl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center}
@@ -127,7 +129,7 @@ const fl=c.includes('أعلام'),f=fl?.9:.86,sc=Math.min((R*f)/img.naturalWidth
 x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,ox,oy,w,h);if(fl){x.strokeStyle='#d6d2ca';x.lineWidth=2;x.strokeRect(ox,oy,w,h)}}
 let cur=-1,list=[],curIt=null;const ov=document.getElementById('ov'),an=document.getElementById('an');
 function show(i){if(i<0||i>=list.length)return;cur=i;const it=all.find(x=>x.id==list[i]);curIt=it;const img=new Image();img.onload=()=>paint(document.getElementById('cv'),img,it.c);img.src=it.s;
-const nm=it.n.split('،').map(s=>s.trim());an.textContent=nm[0];an.hidden=true;document.getElementById('sa').textContent='اعرض الإجابة';
+const nm=it.n.split('،').map(s=>s.trim());an.textContent=nm[0];an.hidden=true;an.style.fontSize='';requestAnimationFrame(()=>{let fs=parseFloat(getComputedStyle(an).fontSize);while(an.scrollWidth>an.clientWidth&&fs>12){fs-=1;an.style.fontSize=fs+'px'}});document.getElementById('sa').textContent='اعرض الإجابة';
 document.getElementById('tg').textContent=it.c;document.getElementById('mt').textContent='رقم '+it.id+' · '+(i+1)+' من '+list.length;ov.classList.add('on')}
 document.getElementById('out').addEventListener('click',e=>{const el=e.target.closest('.it');if(!el)return;list=[...document.querySelectorAll('#out .it')].map(n=>n.dataset.id);show(list.indexOf(el.dataset.id))});
 document.getElementById('sa').onclick=()=>{an.hidden=!an.hidden;if(curIt&&curIt.f){const im=new Image();im.onload=()=>paint(document.getElementById('cv'),im,curIt.c);im.src=an.hidden?curIt.s:curIt.f}document.getElementById('sa').textContent=an.hidden?'اعرض الإجابة':'اخفِ الإجابة'};
