@@ -84,7 +84,10 @@ input[type=text]{background:#fff;color:#2a0613;border:3px solid var(--o);font-we
 .tag,.feed,.win,.note,.meta{color:var(--soft)}
 .meta span{background:var(--o);color:var(--g);border-radius:10px;padding:2px 12px;font-weight:900}
 .timer{height:14px;border:3px solid var(--o);background:var(--m2)}
-.timer i{background:var(--g)}
+.timer i{background:var(--g);width:100%;transform-origin:right center;will-change:transform}
+#tl b{display:inline-block;font-weight:900}#tl b.tk{animation:tk .35s ease-out}@keyframes tk{from{transform:scale(1.35);opacity:.35}to{transform:none;opacity:1}}
+.stage.q{transition:width .2s ease}
+@media (prefers-reduced-motion:reduce){#tl b.tk{animation:none}.stage.q{transition:none}}
 .msg.ok{color:#ffd84d}.msg.bad{color:#ffd9e2}
 .count{font-family:Lalezar,Cairo,sans-serif;font-weight:400;color:var(--g);-webkit-text-stroke:4px var(--o);paint-order:stroke fill;text-shadow:0 8px 0 var(--o)}
 .err{color:#ffd9e2}
@@ -264,15 +267,17 @@ $('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code
 
 function question(){if(!Q)return;clearInterval(tick);const fl=Q.c.includes('أعلام'),canPlay=plays();
 app.innerHTML=`<div class="meta"><span>جولة ${Q.round} من ${Q.total}</span><span id="tl"></span></div><div class="timer"><i id="bar"></i></div>
-<div class="stage"><img src="${esc(fx(Q.src))}" alt="" class="${fl?'flag':''}"></div><span class="tag">${esc(Q.c)}</span><div class="ctl">
+<div class="stage q"><img src="${esc(fx(Q.src))}" alt="" class="${fl?'flag':''}"></div><span class="tag">${esc(Q.c)}</span><div class="ctl">
 ${canPlay&&!myGot?`<form id="f" class="row"><input type="text" id="an" placeholder="وش اسمه؟" style="flex:1" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">تحقق</button></form>`:''}
 <div class="msg ${myGot?'ok':''}" id="m">${myGot?'عرفتها، ننتظر الباقين':canPlay?'':'أنت تدير الجولة'}</div>
 <div class="feed" id="feed">${feed.length?feed.map(esc).join('، ')+' عرفها':''}</div>
 <ul class="plist" id="pl" style="margin-top:12px"></ul>
 ${isHost()&&!R.pub?`<button class="btn ghost wide" id="sk" style="margin-top:10px">اكشف الجواب الحين</button>`:''}</div>`;
-const an=$('an');if(an){an.focus();$('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(v)sock.emit('answer',v)};an.oninput=()=>{const m=$('m');m.textContent='';m.className='msg'}}
+const an=$('an');if(an){an.addEventListener('focus',()=>setTimeout(fitQ,300));an.focus();$('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(v)sock.emit('answer',v)};an.oninput=()=>{const m=$('m');m.textContent='';m.className='msg'}}
 if($('sk'))$('sk').onclick=()=>sock.emit('skip');
-updQ();const step=()=>{const left=Math.max(0,Q?Q.ends-Date.now():0),b=$('bar'),t=$('tl');if(!Q)return clearInterval(tick);if(b)b.style.width=(left/(Q.T*1000)*100)+'%';if(t)t.textContent=Math.ceil(left/1000)+' ثانية';};step();tick=setInterval(step,200)}
+updQ();let lastS=-1;const step=()=>{const b=$('bar'),t=$('tl');if(!Q||!b)return;const left=Math.max(0,Q.ends-Date.now());b.style.transform='scaleX('+(left/(Q.T*1000))+')';const sec=Math.ceil(left/1000);if(t&&sec!==lastS){lastS=sec;t.innerHTML='<b class="tk">'+sec+'</b> ثانية'}if(left>0)requestAnimationFrame(step)};requestAnimationFrame(step);fitQ();if(an)setTimeout(fitQ,350)}
+function fitQ(){const st=document.querySelector('.stage.q'),f=$('f'),m=document.querySelector('.meta');if(!st||!m)return;const vv=window.visualViewport,vh=vv?vv.height:innerHeight,end=(f||st).getBoundingClientRect().bottom,top=m.getBoundingClientRect().top,other=end-top-st.offsetHeight;const sz=Math.max(120,Math.min(420,innerWidth-40,vh-other-24));st.style.width=st.style.maxWidth=sz+'px';if(document.activeElement&&document.activeElement.id==='an'){const y=m.getBoundingClientRect().top+scrollY-8;scrollTo({top:y,behavior:'instant'})}}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitQ)}addEventListener('resize',fitQ)
 function updQ(){const pl=$('pl');if(!pl||!R)return;pl.innerHTML=R.players.filter(p=>p.plays).map(p=>`<li class="${p.got?'got':''} ${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span></span><span>${p.got?'عرفها':'...'}</span></li>`).join('')}
 
 function reveal(){const r=REV,fl=r.c.includes('أعلام'),h=isHost()&&!R.pub;
