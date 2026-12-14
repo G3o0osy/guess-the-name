@@ -53,7 +53,7 @@ function pub(room) {
   return {
     code: room.code, state: room.state, host: room.host, settings: room.settings, cats: room.safe ? CATS.filter(x => !APP_BLOCK.has(x.c)) : CATS, pub: !!room.pub, autoAt: room.autoAt || 0,
     round: room.round, total: room.queue.length,
-    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, score: p.score, on: p.on, got: !!(room.cur && room.cur.got.has(p.id)), plays: p.id !== room.host || room.settings.hostPlays })),
+    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, score: p.score, on: p.on, ready: !!p.ready, got: !!(room.cur && room.cur.got.has(p.id)), plays: p.id !== room.host || room.settings.hostPlays })),
   };
 }
 const send = room => io.to(room.code).emit('room', pub(room));
@@ -106,7 +106,7 @@ const PUB_WAIT = +process.env.PUB_WAIT || 20, PUB_FULL = 8, PUB_NEXT = +process.
 function gameStart(room) {
   const pool = ITEMS.filter(it => room.settings.cats.includes(it.c));
   if (pool.length < 3) return false;
-  room.players.forEach((p, id) => { if (!p.on) room.players.delete(id); else p.score = 0 });
+  room.players.forEach((p, id) => { if (!p.on) room.players.delete(id); else { p.score = 0; p.ready = false } });
   room.queue = shuffle(pool).slice(0, room.settings.rounds); room.round = 0; room.autoAt = 0;
   startRound(room); return true;
 }
@@ -115,7 +115,8 @@ function pubCheck(room) {
   const n = [...room.players.values()].filter(p => p.on).length;
   clearTimeout(room.autoT);
   if (n < 2) { room.autoAt = 0; return send(room) }
-  const wait = n >= PUB_FULL ? 5 : PUB_WAIT;
+  const allReady = [...room.players.values()].filter(p => p.on).every(p => p.ready);
+  const wait = allReady ? 3 : n >= PUB_FULL ? 5 : PUB_WAIT;
   const at = Date.now() + wait * 1000;
   if (!room.autoAt || at < room.autoAt) room.autoAt = at;
   room.autoT = setTimeout(() => { if (room.state === 'lobby' && [...room.players.values()].filter(p => p.on).length >= 2) gameStart(room) }, room.autoAt - Date.now());
@@ -153,6 +154,7 @@ io.on('connection', sock => {
     if (app) makeSafe(r);
     const p = mk(name, av); r.players.set(p.id, p); join(r, p);
   });
+  sock.on('ready', v => { if (!room || !me || (room.state !== 'lobby' && room.state !== 'end')) return; me.ready = !!v; send(room); if (room.pub) pubCheck(room) });
   sock.on('av', av => { if (!room || !me) return; me.av = cleanAv(av); send(room) });
   sock.on('rejoin', ({ code, token }) => {
     const r = rooms.get(clean(code, 4)); if (!r) return sock.emit('gone');
