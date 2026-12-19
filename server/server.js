@@ -43,7 +43,8 @@ const COUNTDOWN = 3, MAX_PLAYERS = 12;
 const APP_BLOCK = new Set(['أندية كرة القدم', 'المنتخبات', 'الدوريات والبطولات', 'الجهات الحكومية', 'الألعاب', 'الترفيه والموسيقى']);
 const safeCats = cats => cats.filter(c => !APP_BLOCK.has(c));
 const makeSafe = r => { if (r.safe) return; r.safe = true; r.settings.cats = safeCats(r.settings.cats); if (!r.settings.cats.length) r.settings.cats = safeCats(CATS.map(x => x.c)) };
-const newCode = () => { let c; do c = String(Math.floor(1000 + Math.random() * 9000)); while (rooms.has(c)); return c };
+let duel = null;
+const newCode = () => { let c; do c = String(Math.floor(1000 + Math.random() * 9000)); while (rooms.has(c) || (duel && duel.has(c))); return c };
 const clean = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
 // الأفاتار: شكل، لون، لون ثاني، تعبير، إكسسوار (أرقام بس)
 const AV_MAX = { s: 9, c: 10, c2: 10, f: 17, a: 24 }; // يطابق online/kh-shapes.js
@@ -122,6 +123,7 @@ function pubCheck(room) {
   room.autoT = setTimeout(() => { if (room.state === 'lobby' && [...room.players.values()].filter(p => p.on).length >= 2) gameStart(room) }, room.autoAt - Date.now());
   send(room);
 }
+duel = require('./duel')(io, { ITEMS, CATS, APP_BLOCK, match, names, shuffle, clean, cleanAv, taken: c => rooms.has(c) });
 io.on('connection', sock => {
   let room = null, me = null;
   const err = m => sock.emit('err', m);
@@ -146,7 +148,7 @@ io.on('connection', sock => {
   });
   sock.on('join', ({ name, code, av, app }) => {
     name = clean(name, 16); code = clean(code, 4);
-    const r = rooms.get(code); if (!r || r.pub) return err('ما لقينا غرفة بهالكود');
+    const r = rooms.get(code); if (!r && duel.has(code)) return sock.emit('dgo', { code }); if (!r || r.pub) return err('ما لقينا غرفة بهالكود');
     if (!name) return err('اكتب اسمك');
     if (r.state !== 'lobby' && r.state !== 'end') return err('اللعبة بدأت، انتظر لين تخلص الجولة');
     if (r.players.size >= MAX_PLAYERS) return err('الغرفة مليانة');
