@@ -567,7 +567,6 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar
 </head>
 <body>
 <canvas id="cf"></canvas><main class="wrap" id="app"><p class="sub">جاري التحميل…</p></main>
-<script src="logos.js?v=99"></script>
 <script>
 {
 const CATS=['الأعلام العربية','أعلام العالم','السيارات','التطبيقات والإنترنت','الترفيه والموسيقى','الألعاب','التقنية والإلكترونيات','الملابس والرياضة','الأزياء والمجوهرات والتجميل','الدوريات والبطولات','أندية كرة القدم','المنتخبات','المطاعم والمشروبات','الطيران','البنوك والمال','العملات الرقمية','الجهات الحكومية','شركات متنوعة','الأنمي','الرياضات الإلكترونية','أجهزة الألعاب'];
@@ -588,7 +587,7 @@ const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Ma
 (function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++t<140)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})()}
 const app=document.getElementById('app');new MutationObserver(()=>document.body.classList.toggle('home',!!app.querySelector('#mh,#g1'))).observe(app,{childList:true});
 let LIB=[],S={},tick=null,SEL=null,GAME='logo',LOGO=null,CHAR=[];let OWNER=false;try{OWNER=!!localStorage.getItem('khb-tk')}catch(e){}
-function enterGame(g){if(g!==GAME){if(g==='char'){LOGO=LIB;LIB=CHAR}else{CHAR=LIB;LIB=LOGO||LIB}GAME=g;SEL=new Set(cats())}home()}
+let READY=false,PEND=null;function enterGame(g){if(!READY){PEND=()=>enterGame(g);BK=hub;app.innerHTML='<p class="sub">جاري التحميل…</p>';return}if(g!==GAME){if(g==='char'){LOGO=LIB;LIB=CHAR}else{CHAR=LIB;LIB=LOGO||LIB}GAME=g;SEL=new Set(cats())}home()}
 const stop=()=>{clearInterval(tick);tick=null};
 let MODE='';/* صورك تطلع في وضع المضيف بس، لأنك تعرف أجوبتها */
 const cats=()=>{const c=CATS.filter(k=>LIB.some(it=>it.c===k&&!(MODE==='solo'&&it.u)));LIB.forEach(it=>{if(!c.includes(it.c)&&!(MODE==='solo'&&it.u))c.push(it.c)});return c};
@@ -711,12 +710,15 @@ function soloEnd(){BK=home;HS('logo');app.innerHTML=`<h1>${S.score} من ${S.q.l
 <div class="row"><button class="btn" id="ag">العب مرة ثانية</button><button class="btn ghost" id="hm">الرئيسية</button></div>`;
 document.getElementById('ag').onclick=soloStart;document.getElementById('hm').onclick=home;if(S.score>=S.q.length/2)confetti(180)}
 
-const BL=typeof BUILT!=='undefined'?BUILT:[];let _l=BL.length;let _blDone=!_l,_bkDone=false;const go=()=>{if(_blDone&&_bkDone)start()};
+let BL=[],_l=0,_blDone=false,_bkDone=false;const go=()=>{if(_blDone&&_bkDone)start()};
 let BK=null;new MutationObserver(()=>{if(BK&&!app.querySelector(':scope>.back')){const b=document.createElement('button');b.className='btn ghost back';b.textContent='رجوع';const t=BK;b.onclick=()=>{stop();t()};app.prepend(b)}}).observe(app,{childList:true});
 function HS(h){try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''))}catch(e){}if(h==='logo'||h==='solo'||h==='host')try{localStorage.setItem('gtn-sel',JSON.stringify([...SEL]))}catch(e){}}
-const start=()=>{LIB=shuffle(LIB);const all=cats();let sv=null;try{sv=JSON.parse(localStorage.getItem('gtn-sel')||'null')}catch(e){}SEL=new Set(Array.isArray(sv)?sv.filter(k=>all.includes(k)):all);if(!SEL.size)SEL=new Set(all);
+const EARLY=!location.hash.slice(1);const start=()=>{READY=true;LIB=shuffle(LIB);const all=cats();let sv=null;try{sv=JSON.parse(localStorage.getItem('gtn-sel')||'null')}catch(e){}SEL=new Set(Array.isArray(sv)?sv.filter(k=>all.includes(k)):all);if(!SEL.size)SEL=new Set(all);
+if(EARLY){if(PEND){const p=PEND;PEND=null;p()}else if(document.getElementById('g1'))hub();return}
 const h=location.hash.slice(1);if(h==='char'&&OWNER&&CHAR.length){CHAR=shuffle(CHAR);enterGame('char')}else if(h==='logo')home();else if(h==='lib')library();else if(h==='set')settings();else if(h==='host')hostSetup();else if(h==='solo')soloSetup();else hub()};
-BL.forEach(o=>{if((window.KH_HIDE||[]).includes(o.c)){if(--_l===0){_blDone=true;go()}return}const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,x:o.x,c:o.c||'الماركات والشركات',f:o.f?(window.KH_WEB||'')+o.f:''});if(--_l===0){_blDone=true;go()}};img.src=o.s});
+if(EARLY)hub();
+function loadBuilt(){BL=typeof BUILT!=='undefined'?BUILT:[];_l=BL.length;if(!_l){_blDone=true;return go()}BL.forEach(o=>{if((window.KH_HIDE||[]).includes(o.c)){if(--_l===0){_blDone=true;go()}return}const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)LIB.push({url:o.s,img,name:o.n,x:o.x,c:o.c||'الماركات والشركات',f:o.f?(window.KH_WEB||'')+o.f:''});if(--_l===0){_blDone=true;go()}};img.src=o.s})}
+{const t=document.createElement('script');t.src='logos.js?v=99';t.onload=t.onerror=loadBuilt;document.head.appendChild(t)}
 fetch((window.KH_WEB||'')+'bank/bank.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{a=(Array.isArray(a)?a:[]).filter(o=>o.s&&o.n&&o.c&&(['logo','char','poster'].includes(o.g||'logo'))&&!(window.KH_BLOCK||[]).includes(o.c)&&!(window.KH_HIDE||[]).includes(o.c));let n=a.length;if(!n){_bkDone=true;return go()}a.forEach(o=>{const img=new Image();img.onload=img.onerror=()=>{if(img.naturalWidth)((o.g||'logo')==='char'?CHAR:LIB).push({url:(window.KH_WEB||'')+o.s,img,name:o.n,c:o.c,f:o.f?(window.KH_WEB||'')+o.f:''});if(--n===0){_bkDone=true;go()}};img.src=(window.KH_WEB||'')+o.s})});
 }
 </script>

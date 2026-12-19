@@ -62,7 +62,7 @@ module.exports = function duel(io, H) {
   function leave(r, id) {
     const p = r.players.get(id); if (!p) return;
     if (r.state === 'play' || r.state === 'show' || r.state === 'cd') { lose(r, id) }
-    r.players.delete(id);
+    if (r.state === 'end') { p.on = false; p.gone = true } else r.players.delete(id);
     if (!on(r).length) return del(r);
     if (r.host === id) r.host = on(r)[0].id;
     if (r.pub && r.state === 'lobby') clearTimeout(r.autoT);
@@ -91,6 +91,7 @@ module.exports = function duel(io, H) {
       name = H.clean(name, 16); code = H.clean(code, 4);
       const r = D.get(code); if (!r || r.pub) return err('ما لقينا مبارزة بهالكود');
       if (!name) return err('اكتب اسمك');
+      [...r.players.values()].filter(p => p.gone).forEach(p => r.players.delete(p.id));
       if (r.players.size >= 2) return err('المبارزة مليانة، فيها لاعبين');
       if (r.state !== 'lobby' && r.state !== 'end') return err('المبارزة بدأت');
       let nm = name, i = 2; while ([...r.players.values()].some(p => p.name === nm)) nm = H.clean(name, 13) + ' ' + i++;

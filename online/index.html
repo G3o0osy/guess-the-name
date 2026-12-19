@@ -81,6 +81,7 @@ input[type=text]{background:#fff;color:#2a0613;border:3px solid var(--o);font-we
 .dcard .btn{flex:1 1 130px!important;padding:0 10px;white-space:nowrap}
 .dvs{display:flex;align-items:stretch;justify-content:center;gap:10px;margin:6px 0 4px}.dpl{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 8px;min-height:120px}.dpl b{font-size:16px}.dpl.wait{opacity:.75}.dpl.wait b{font-weight:600;color:var(--soft)}.dpl.off{opacity:.5}.ghostav{border-radius:50%;border:3px dashed var(--soft);opacity:.5;width:64px;height:64px}.vsx{align-self:center;font:400 30px Lalezar,Cairo,sans-serif;color:var(--acc)}
 .dclocks{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ck{position:relative;display:flex;flex-direction:column;align-items:center;background:#2a0613;border-radius:14px;padding:6px 10px 12px;opacity:.55;transition:opacity .2s}.ck.on{opacity:1;box-shadow:0 0 0 3px var(--acc)}.ck .ckn{max-width:100%;font-size:13px;font-weight:700;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ck .ckt{font:400 34px/1.1 Lalezar,Cairo,sans-serif;color:var(--acc);direction:ltr;text-align:center}.ck.low .ckt{color:#ff6b6b}.ckb{position:absolute;inset:auto 10px 5px 10px;height:4px;border-radius:4px;background:#ffffff22;overflow:hidden}.ckb i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:right center}.ck.low .ckb i{background:#ff6b6b}
+.dform{flex-wrap:nowrap!important;gap:6px!important}.dform input{flex:1;min-width:0}.dform .btn{padding:0 14px;white-space:nowrap;flex:none}.btn.dpass{background:#ff7a3d;box-shadow:0 4px 0 #b4471a;color:#fff}.btn.dpass:disabled{opacity:.5}
 .dturn{text-align:center;color:var(--soft);margin:6px 0}.dshow{text-align:center;font-size:17px;margin:6px 0 10px;padding:10px;border-radius:14px}.dshow.ok{background:#1fae7233;color:#c9ffe4}.dshow.pass{background:#ffffff14;color:var(--soft)}.dshow b{color:#fff}
 .badge.rdy{background:#2fa35f;border-color:#2fa35f;color:#fff;font-weight:800}
 .x{color:#ffd9e2}
@@ -177,7 +178,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar
 <script src="kh-avatar.js?v=1"></script>
 <script src="kh-shapes.js?v=1"></script>
 <script>
-(function boot(){const t=document.createElement('script');t.src=window.KH_SERVER+'/socket.io/socket.io.js';t.onload=main;t.onerror=()=>{document.getElementById('app').innerHTML='<p class="sub">السيرفر يصحى… لحظات</p>';setTimeout(boot,4000)};document.head.appendChild(t)})();
+(function boot(n){n=n||0;const t=document.createElement('script');t.src=n===0?'socket.io.min.js?v=484':window.KH_SERVER+'/socket.io/socket.io.js';t.onload=main;t.onerror=()=>{if(n===0)return boot(1);document.getElementById('app').innerHTML='<p class="sub">السيرفر يصحى… لحظات</p>';setTimeout(()=>boot(1),4000)};document.head.appendChild(t)})();
 function main(){
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -201,7 +202,7 @@ const avh=(p,cls)=>p&&p.av&&KS?`<span class="av ${cls||''}" aria-hidden="true">$
 const TWO=KS?KS.SHAPES.map((_,i)=>KS.TWO_TONE[i]):[];
 let avTab='s';
 
-sock.on('connect',()=>{const dt=store.get('gtn_dtok'),dc=store.get('gtn_dcode');if(dt&&dc){sock.emit('drejoin',{code:dc,token:dt});return}const t=store.get('gtn_tok'),c=store.get('gtn_code');if(t&&c)sock.emit('rejoin',{code:c,token:t});else if(!R)home()});
+sock.on('connect',()=>{const dt=store.get('gtn_dtok'),dc=store.get('gtn_dcode');if(dt&&dc){sock.emit('drejoin',{code:dc,token:dt});return}const t=store.get('gtn_tok'),c=store.get('gtn_code');if(t&&c)sock.emit('rejoin',{code:c,token:t});else if(!R&&!DS&&!$('nm'))home()});
 sock.on('gone',()=>{store.del('gtn_tok');store.del('gtn_code');R=null;home()});
 sock.on('kicked',()=>{store.del('gtn_tok');store.del('gtn_code');R=null;lastErr='المضيف طلّعك من الغرفة';home()});
 sock.on('err',m=>{const e=$('er');if(e){e.textContent=m}else{lastErr=m}const q=$('qk');if(q){q.disabled=false;q.textContent='العب مع ناس'}});
@@ -256,16 +257,26 @@ app.innerHTML=`<h2 style="text-align:center">تحدّى أحد</h2><p class="sub
 function dCount(){const first=DS.players.find(p=>p.id===DS.turn);
 app.innerHTML=`${dVs(false)}<div class="count" id="cn"></div><p class="sub" style="text-align:center">يبدأ: <b>${first?esc(first.name):''}</b></p>`;
 const endAt=dRecv+(DS.cdEnd-DS.now);let last=-1;const f=()=>{const c=$('cn');if(!c||!DS||DS.state!=='cd')return;const n=Math.max(1,Math.ceil((endAt-performance.now())/1000));if(n!==last){last=n;c.textContent=n;c.classList.remove('tk');void c.offsetWidth;c.classList.add('tk')}dRaf=requestAnimationFrame(f)};f()}
-function dPlay(){const me=dMe(),op=dOpp(),show=DS.state==='show',L=DS.last,mine=!show&&DS.turn===DME.id,turnP=DS.players.find(p=>p.id===DS.turn);
+function dPlay(){const me=dMe(),op=dOpp(),show=DS.state==='show',L=DS.last,turnP=DS.players.find(p=>p.id===DS.turn);
+const myPass=show&&L&&L.pass&&L.by===DME.id&&DS.turn===DME.id,mine=(!show&&DS.turn===DME.id)||myPass;
 const src=show&&L?L.src:DS.src,cat=show&&L?L.c:DS.c,fl=(cat||'').includes('أعلام');
+const loop=()=>{if(!DS||(DS.state!=='play'&&DS.state!=='show'))return;DS.players.forEach(p=>{const v=dLeft(p),t=$('ct_'+p.id),b=$('cb_'+p.id),c=$('ck_'+p.id);if(t)t.textContent=dSec(v);if(b)b.style.transform='scaleX('+Math.max(0,v)/60000+')';if(c){c.classList.toggle('low',v<10000&&DS.turn===p.id&&DS.running);c.classList.toggle('on',DS.turn===p.id&&!show)}});dRaf=requestAnimationFrame(loop)};
+// نفس اللاعب عليه الدور وخانة الجواب موجودة: نحدّث الصورة بدون ما نعيد بناء الصفحة عشان ما ينزل الكيبورد
+if(mine&&$('an')&&app.dataset.dturn===DS.turn){const im=app.querySelector('.stage.q img'),tg=app.querySelector('.stage.q+.tag'),an=$('an'),dm=$('dm'),dp=$('dp'),go=$('dgo2');
+if(im){im.src=fx(src||'');im.className=fl?'flag':''}if(tg)tg.textContent=cat||'';an.value='';
+if(myPass){an.readOnly=true;dp.disabled=true;go.disabled=true;dm.className='msg';dm.innerHTML='باس (−5 ثواني)، الجواب: <b>'+esc(L.answer)+'</b>'}else{an.readOnly=false;dp.disabled=false;go.disabled=false;dm.textContent='';dm.className='msg'}
+loop();return}
 const ck=p=>p?`<div class="ck ${DS.turn===p.id&&!show?'on':''}" id="ck_${p.id}"><span class="ckn">${esc(p.name)}</span><b class="ckt" id="ct_${p.id}">${dSec(p.left)}</b><i class="ckb"><i id="cb_${p.id}" style="transform:scaleX(${Math.max(0,p.left)/60000})"></i></i></div>`:'';
-let lastTxt='';if(show&&L){const by=DS.players.find(p=>p.id===L.by);lastTxt=L.pass?`<div class="dshow pass">باس${by?' من '+esc(by.name):''} (−5 ثواني)، الجواب: <b>${esc(L.answer)}</b></div>`:`<div class="dshow ok">✓ ${by?esc(by.name):''} عرفها: <b>${esc(L.answer)}</b></div>`}
+let lastTxt='';if(show&&L&&!myPass){const by=DS.players.find(p=>p.id===L.by);lastTxt=L.pass?`<div class="dshow pass">باس${by?' من '+esc(by.name):''} (−5 ثواني)، الجواب: <b>${esc(L.answer)}</b></div>`:`<div class="dshow ok">✓ ${by?esc(by.name):''} عرفها: <b>${esc(L.answer)}</b></div>`}
 app.innerHTML=`<div class="meta dclocks">${ck(me)}${ck(op)}</div>
 <div class="stage q"><img src="${esc(fx(src||''))}" alt="" class="${fl?'flag':''}"></div><span class="tag">${esc(cat||'')}</span>
-${show?lastTxt:mine?`<div class="ctl"><form id="f" class="row"><input type="text" id="an" placeholder="وش اسمه؟" style="flex:1" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">تحقق</button></form><button class="btn ghost wide" id="dp" type="button" style="margin-top:8px">باس (−5 ثواني)</button><div class="msg" id="dm"></div></div>`:`<p class="dturn">دور <b>${turnP?esc(turnP.name):''}</b>، الوقت ينقص عليه</p>`}`;
-if(mine){const an=$('an');$('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(v)sock.emit('danswer',v)};$('dp').onclick=()=>{$('dp').disabled=true;sock.emit('dpass')};an.addEventListener('focus',()=>setTimeout(fitQ,300));an.focus({preventScroll:true})}
-fitQ();
-const loop=()=>{if(!DS||(DS.state!=='play'&&DS.state!=='show'))return;DS.players.forEach(p=>{const v=dLeft(p),t=$('ct_'+p.id),b=$('cb_'+p.id),c=$('ck_'+p.id);if(t)t.textContent=dSec(v);if(b)b.style.transform='scaleX('+Math.max(0,v)/60000+')';if(c)c.classList.toggle('low',v<10000&&DS.turn===p.id&&DS.running)});dRaf=requestAnimationFrame(loop)};loop()}
+${mine?`<div class="ctl"><form id="f" class="row dform"><input type="text" id="an" placeholder="وش اسمه؟" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="dgo2">تحقق</button><button class="btn dpass" id="dp" type="button">باس −5</button></form><div class="msg" id="dm"></div></div>`:show?lastTxt:`<p class="dturn">دور <b>${turnP?esc(turnP.name):''}</b>، الوقت ينقص عليه</p>`}`;
+app.dataset.dturn=mine?DS.turn:'';
+if(mine){const an=$('an'),keep=e=>e.preventDefault();$('dgo2').addEventListener('pointerdown',keep);$('dp').addEventListener('pointerdown',keep);
+$('f').onsubmit=e=>{e.preventDefault();const v=an.value.trim();if(v&&!an.readOnly)sock.emit('danswer',v);an.focus({preventScroll:true})};
+$('dp').onclick=()=>{$('dp').disabled=true;sock.emit('dpass');an.focus({preventScroll:true})};
+an.addEventListener('focus',()=>setTimeout(fitQ,300));an.focus({preventScroll:true})}
+fitQ();loop()}
 function dEnd(){const w=DS.players.find(p=>p.id===DS.winner),me=dMe(),op=dOpp(),iWon=w&&w.id===DME.id,opIn=op&&op.on,iReq=DS.rematch.includes(DME.id),opReq=op&&DS.rematch.includes(op.id);
 app.innerHTML=`${w?`<div class="champ">${avh(w,'lg')}</div>`:''}<h1 style="text-align:center">${w?(iWon?'فزت!':esc(w.name)+' فاز'):'انتهت المبارزة'}</h1><p class="sub" style="text-align:center">${w?'باقي له '+dSec(w.left)+' ثانية':''}</p>
 <ul class="plist">${[me,op].filter(Boolean).map(p=>`<li style="${w&&p.id===w.id?'border-color:var(--acc2);font-weight:800':''}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span></span><b>${dSec(p.left)} ث</b></li>`).join('')}</ul>
@@ -371,6 +382,7 @@ ${h?`<button class="btn wide" id="ag">العب مرة ثانية</button>`:pb?`<
 if(h)$('ag').onclick=()=>sock.emit('lobby');
 if($('qa'))$('qa').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;END=null;$('qa').disabled=true;$('qa').textContent='ندوّر لك على لاعبين…';sock.emit('quick',{name:store.get('gtn_name')||'لاعب',av:MYAV,app:!!window.KH_APP})};
 $('lv').onclick=()=>{sock.emit('leave');store.del('gtn_tok');store.del('gtn_code');R=null;history.replaceState(null,'',location.pathname);home()}}
+if(!(store.get('gtn_dtok')&&store.get('gtn_dcode'))&&!(store.get('gtn_tok')&&store.get('gtn_code')))home();
 }
 </script>
 <script>if(!window.KH_APP&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
