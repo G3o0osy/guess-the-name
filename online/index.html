@@ -158,7 +158,7 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:-64px;right:0;backgro
 /* الجوال: هامش على الجنبين عشان تبان نقشة السدو */
 @media (max-width:660px){.wrap{margin:12px 6px 22px}}
 .chip small{display:none}
-@media (pointer:coarse){html,body,*{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}}
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
@@ -236,7 +236,7 @@ sock.on('dgone',()=>{dClear();if(!R)home()});
 sock.on('derr',m=>{const e=$('er');if(e)e.textContent=m;else lastErr=m;const q=$('dq');if(q){q.disabled=false;q.textContent='تحدّى أحد'}});
 sock.on('dstate',st=>{DS=st;dRecv=performance.now();R=null;dRender()});
 sock.on('dres',r=>{if(r.ok)return;const m=$('dm');if(m){m.textContent='مو هو، جرّب ثانية';m.className='msg bad'}const f=$('f');if(f){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}const a=$('an');if(a)a.select()});
-function dCard(p,big){if(!p)return`<div class="dpl wait"><span class="av ${big?'lg':''} ghostav"></span><b>ننتظر خصمك…</b></div>`;return`<div class="dpl ${p.on?'':'off'}">${avh(p,big?'lg':'')}<b>${esc(p.name)}</b>${p.id===DME.id?'<span class="badge">أنت</span>':''}</div>`}
+function dCard(p,big){if(!p)return`<div class="dpl wait"><span class="av ${big?'lg':''} ghostav"></span><b>ننتظر خصمك…</b></div>`;return`<div class="dpl ${p.on?'':'off'}">${avh(p,big?'lg':'')}<b>${esc(p.name)}</b></div>`}
 function dVs(big){return`<div class="dvs">${dCard(dMe(),big)}<span class="vsx">VS</span>${dCard(dOpp(),big)}</div>`}
 function dRender(){if(!DS)return;const k=DS.state+'|'+(DS.turn||'')+'|'+(DS.src||'')+'|'+(DS.last?DS.last.answer+DS.last.by:'')+'|'+DS.players.map(p=>p.id+p.on).join()+'|'+DS.cats.length+'|'+DS.rematch.join();if(k===dKey)return;dKey=k;
 cancelAnimationFrame(dRaf);const s=DS.state;if(s==='lobby')return DS.pub?dWait():dLobby();if(s==='cd')return dCount();if(s==='play'||s==='show')return dPlay();if(s==='end')return dEnd()}
@@ -313,7 +313,7 @@ function rdBtn(){const m=meP(),r=m&&m.ready;return`<button class="btn wide ${r?'
 function rdTxt(){const o=R.players.filter(p=>p.id!==R.host&&p.on);if(!o.length)return'';const n=o.filter(p=>p.ready).length;return`<p class="sub" style="text-align:center;margin:4px 0 8px">جاهزين ${n} من ${o.length}${n===o.length?' ✓':''}</p>`}
 function bindRd(){const b=$('rd');if(b)b.onclick=()=>{const m=meP();sock.emit('ready',!(m&&m.ready))}}
 function pubLobby(){app.innerHTML=`<h2 style="text-align:center">العب مع ناس</h2><div class="bigcode" id="pc" style="font-size:28px;letter-spacing:0"></div>
-<h3>اللاعبين (${R.players.length})</h3><ul class="plist">${R.players.map(p=>`<li class="${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span>${p.id===ME.id?'<span class="badge">أنت</span>':''}${p.ready?'<span class="badge rdy">جاهز ✓</span>':''}</span></li>`).join('')}</ul>
+<h3>اللاعبين (${R.players.length})</h3><ul class="plist">${R.players.map(p=>`<li class="${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span>${p.ready?'<span class="badge rdy">جاهز ✓</span>':''}</span></li>`).join('')}</ul>
 ${rdBtn()}<p class="sub" style="text-align:center">اللعبة تبدأ لحالها: 10 صور من كل الفئات، 20 ثانية لكل صورة. إذا كل اللاعبين جاهزين تبدأ بعد 3 ثواني.</p>
 <button class="btn ghost wide" id="lv" style="margin-top:10px">اطلع</button>`;
 bindRd();const step=()=>{const e=$('pc');if(!e||!R)return clearInterval(tick);const left=R.autoAt?Math.max(0,Math.ceil((R.autoAt-Date.now())/1000)):0;e.textContent=R.autoAt?`تبدأ بعد ${left} ثانية`:'ننتظر لاعب ثاني يدخل…'};step();tick=setInterval(step,250);
@@ -322,7 +322,7 @@ function lobby(){clearInterval(tick);Q=REV=END=null;if(R.pub)return pubLobby();c
 const pool=R.cats.filter(c=>s.cats.includes(c.c)).reduce((a,c)=>a+c.n,0);
 app.innerHTML=`<p class="sub" style="text-align:center;margin:0">كود الغرفة</p><div class="bigcode">${R.code}</div>
 <div class="row" style="justify-content:center;margin:10px 0 18px"><button class="btn ghost" id="sh">شارك رابط الغرفة</button></div>
-<h3>اللاعبين (${R.players.length})</h3><ul class="plist">${R.players.map(p=>`<li class="${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span>${p.id===R.host?'<span class="badge">المضيف</span>':''}${p.id===ME.id?'<span class="badge">أنت</span>':''}${p.ready&&p.id!==R.host?'<span class="badge rdy">جاهز ✓</span>':''}</span>${h&&p.id!==ME.id?`<button class="x" data-k="${p.id}">طلّعه</button>`:''}</li>`).join('')}</ul>${h?'':rdBtn()}
+<h3>اللاعبين (${R.players.length})</h3><ul class="plist">${R.players.map(p=>`<li class="${p.on?'':'off'}"><span class="pn">${avh(p)}<span>${esc(p.name)}</span>${p.id===R.host?'<span class="badge">المضيف</span>':''}${p.ready&&p.id!==R.host?'<span class="badge rdy">جاهز ✓</span>':''}</span>${h&&p.id!==ME.id?`<button class="x" data-k="${p.id}">طلّعه</button>`:''}</li>`).join('')}</ul>${h?'':rdBtn()}
 <h3>الفئات</h3><div class="chips">${R.cats.map(c=>`<button class="chip ${s.cats.includes(c.c)?'on':''}" data-c="${esc(c.c)}" ${h?'':'disabled'}>${cic(c.c)}${esc(c.c)}<small>${c.n}</small></button>`).join('')}</div>
 <h3>عدد الجولات</h3><div class="chips">${[5,10,15,20].map(n=>`<button class="chip ${s.rounds===n?'on':''}" data-r="${n}" ${h?'':'disabled'}>${n}</button>`).join('')}</div>
 <h3>الوقت لكل صورة</h3><div class="chips">${[10,15,20,30].map(n=>`<button class="chip ${s.time===n?'on':''}" data-t="${n}" ${h?'':'disabled'}>${n} ثانية</button>`).join('')}</div>
